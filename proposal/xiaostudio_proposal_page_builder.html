@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XIAOSTUDIO | Standalone Proposal Builder & Live Editor</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600&family=JetBrains+Mono:wght@400;500;600;700&family=Montserrat:wght@300;400;500;700;800;900&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --accent-pink: #f4f4f5;
+            --transition-smooth: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Montserrat', 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            margin: 0;
+            padding-top: 28px; /* Space for top marquee */
+        }
+
+        .mono-text { font-family: 'Barlow', 'Noto Sans TC', sans-serif; }
+        .code-font { font-family: 'JetBrains Mono', monospace; }
+
+        /* Top Sticky Marquee Banner (Matches rose_shampoo_proposal_1112.html) */
+        .sticky-marquee-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 28px;
+            z-index: 9990;
+            background-color: #ffffff;
+            border-bottom: 1.5px solid #000000;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .marquee-badge {
+            height: 100%;
+            padding: 0 10px;
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            z-index: 2;
+            border-right: 1.5px solid #000000;
+        }
+
+        .marquee-track {
+            display: flex;
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .marquee-content {
+            display: flex;
+            align-items: center;
+            animation: marquee 35s linear infinite;
+            will-change: transform;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Camera Focus Cursor (Only in Client Preview Mode) */
+        #camera-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 32px;
+            height: 32px;
+            pointer-events: none;
+            z-index: 10000;
+            transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                        height 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                        opacity 0.2s ease;
+            display: none;
+            opacity: 0;
+        }
+
+        @media (pointer: fine) {
+            body.client-preview-mode.custom-cursor-active,
+            body.client-preview-mode.custom-cursor-active a,
+            body.client-preview-mode.custom-cursor-active button,
+            body.client-preview-mode.custom-cursor-active .project-card {
+                cursor: none !important;
+            }
+            body.client-preview-mode #camera-cursor.active {
+                display: block;
+                opacity: 1;
+            }
+        }
+
+        .cursor-box {
+            position: absolute;
+            inset: 0;
+            border: 1.5px solid #000;
+            transition: all 0.25s ease;
+        }
+
+        .cursor-dot {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 4px;
+            height: 4px;
+            background: #000;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        #camera-cursor.hovering-card { width: 44px; height: 44px; }
+        #camera-cursor.hovering-btn { width: 26px; height: 26px; }
+        #camera-cursor.hovering-btn .cursor-box { border-radius: 50%; }
+
+        /* Brutalist / Editorial Styling */
+        .brutal-shadow {
+            box-shadow: 4px 4px 0px 0px #000000;
+        }
+        .brutal-shadow-sm {
+            box-shadow: 2px 2px 0px 0px #000000;
+        }
+        .brutal-btn {
+            transition: all 0.15s ease;
+        }
+        .brutal-btn:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px 0px #000000;
+        }
+        .brutal-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px 0px #000000;
+        }
+
+        .security-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #000;
+            color: #fff;
+            padding: 4px 10px;
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+        .security-badge::before {
+            content: "";
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background-color: #ffffff;
+            border-radius: 50%;
+        }
+
+        .tag-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: transparent;
+            border: 1px solid #000000;
+            color: #000000;
+            padding: 3px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        /* Aspect Ratios */
+        .project-image-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            background-color: #f3f4f6;
+        }
+        .project-image-container.aspect-9-16 { aspect-ratio: 9 / 16; }
+        .project-image-container.aspect-4-5 { aspect-ratio: 4 / 5; }
+        .project-image-container.aspect-16-9 { aspect-ratio: 16 / 9; }
+        .project-image-container.aspect-1-1 { aspect-ratio: 1 / 1; }
+
+        .project-asset {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            -webkit-user-drag: none;
+        }
+        .project-card:hover .project-asset { transform: scale(1.015); }
+
+        /* Meta 9:16 Safe Zone Overlay */
+        .meta-safe-zone-916 {
+            position: absolute;
+            top: 14.5%;
+            bottom: 20%;
+            left: 4%;
+            right: 4%;
+            border: 2px dashed #ffffff;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.42);
+            pointer-events: none;
+            z-index: 20;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        body.show-meta-safe-zone .meta-safe-zone-916 { opacity: 1; }
+
+        /* Inline Editable Highlight in Studio Edit Mode */
+        body:not(.client-preview-mode) [contenteditable="true"] {
+            outline: 1px dashed transparent;
+            transition: background-color 0.2s ease, outline-color 0.2s ease;
+            cursor: text;
+        }
+        body:not(.client-preview-mode) [contenteditable="true"]:hover {
+            outline-color: rgba(0, 0, 0, 0.45);
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        body:not(.client-preview-mode) [contenteditable="true"]:focus {
+            outline: 1.5px solid #000000;
+            background-color: #f4f4f5;
+        }
+
+        /* Hide Editor Controls in Client Preview Mode */
+        body.client-preview-mode .editor-only {
+            display: none !important;
+        }
+        body.client-preview-mode .asset-protection-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            background: transparent;
+        }
+
+        /* Custom Scrollbar for Drawer */
+        .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #111111; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #444444; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #777777; }
+
+        /* Toast Notification */
+        #app-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #000000;
+            color: #ffffff;
+            padding: 12px 24px;
+            font-family: 'JetBrains Mono', 'Noto Sans TC', monospace;
+            font-size: 12px;
+            letter-spacing: 0.05em;
+            border: 1.5px solid #ffffff;
+            box-shadow: 4px 4px 0px 0px rgba(0,0,0,0.3);
+            z-index: 10001;
+            opacity: 0;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        #app-toast.active {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-white text-black">
+
+    <!-- TOP STICKY PROPOSAL DISCLAIMER MARQUEE -->
+    <div class="sticky-marquee-banner">
+        <div class="marquee-badge">X</div>
+        <div class="marquee-track">
+            <div id="marquee-track-content" class="marquee-content mono-text text-[11px] font-bold tracking-wider text-black uppercase">
+                <span class="px-6">PROPOSAL PRESENTATION ONLY — ALL COPYRIGHTS AND TRADEMARKS BELONG TO THE RESPECTIVE ORIGINAL BRAND OWNERS</span>
+                <span class="px-6">PROPOSAL PRESENTATION ONLY — ALL COPYRIGHTS AND TRADEMARKS BELONG TO THE RESPECTIVE ORIGINAL BRAND OWNERS</span>
+                <span class="px-6">PROPOSAL PRESENTATION ONLY — ALL COPYRIGHTS AND TRADEMARKS BELONG TO THE RESPECTIVE ORIGINAL BRAND OWNERS</span>
+                <span class="px-6">PROPOSAL PRESENTATION ONLY — ALL COPYRIGHTS AND TRADEMARKS BELONG TO THE RESPECTIVE ORIGINAL BRAND OWNERS</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- CAMERA FOCUS CURSOR (ACTIVE IN CLIENT PREVIEW MODE) -->
+    <div id="camera-cursor">
+        <div class="cursor-box"></div>
+        <div class="cursor-dot"></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- STUDIO FLOATING CONTROL BAR (本機執行編輯控制列)                        -->
+    <!-- ===================================================================== -->
+    <div id="studio-control-bar" class="sticky top-[28px] z-50 bg-[#0b0b0c] text-white border-b-2 border-black px-4 py-2.5 shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Status -->
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="font-black tracking-[0.22em] text-sm text-white">XIAOSTUDIO</span>
+                    <span class="text-[10px] code-font px-1.5 py-0.5 bg-white text-black font-bold">PROPOSAL STUDIO</span>
+                </div>
+                <span id="mode-indicator" class="hidden sm:inline-block text-[10px] code-font text-zinc-400 border-l border-zinc-700 pl-3">
+                    MODE: 直接點擊頁面文字或右側抽屜微調
+                </span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="toggleDrawer('url-importer')" class="px-3 py-1.5 text-xs font-bold bg-white text-black hover:bg-zinc-200 transition-colors flex items-center gap-1.5">
+                    <i data-lucide="list-ordered" class="w-3.5 h-3.5"></i>
+                    <span>批次順序 URL 匯入</span>
+                </button>
+
+                <button type="button" onclick="toggleDrawer('custom-editor')" class="px-3 py-1.5 text-xs font-bold bg-zinc-800 text-white border border-zinc-600 hover:bg-zinc-700 transition-colors flex items-center gap-1.5">
+                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                    <span>客製微調面板</span>
+                </button>
+
+                <button type="button" id="btn-toggle-client-preview" onclick="toggleClientPreviewMode()" class="px-3 py-1.5 text-xs font-bold bg-zinc-900 text-zinc-200 border border-zinc-600 hover:border-white transition-colors flex items-center gap-1.5">
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                    <span id="client-preview-btn-text">客戶預覽模式</span>
+                </button>
+
+                <button type="button" onclick="exportCleanStandaloneHtml()" class="px-3.5 py-1.5 text-xs font-black bg-zinc-200 text-black hover:bg-white transition-colors flex items-center gap-1.5">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>匯出獨立提案 HTML</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- COLLAPSIBLE STUDIO DRAWER (批次順序 URL 匯入 / 客製微調工具箱)           -->
+    <!-- ===================================================================== -->
+    <div id="studio-drawer" class="hidden editor-only bg-[#121214] text-zinc-200 border-b-2 border-black shadow-2xl">
+        <div class="max-w-7xl mx-auto p-4 md:p-6">
+            <!-- Drawer Tabs -->
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3 mb-4">
+                <div class="flex items-center gap-2">
+                    <button type="button" id="tab-btn-url" onclick="switchDrawerTab('url-importer')" class="px-3 py-1.5 text-xs code-font font-bold bg-white text-black">
+                        01 // 具順序檔名 URL 自動排序帶入
+                    </button>
+                    <button type="button" id="tab-btn-edit" onclick="switchDrawerTab('custom-editor')" class="px-3 py-1.5 text-xs code-font font-bold bg-zinc-800 text-zinc-300 hover:text-white">
+                        02 // 區塊管理・黑白配色・SafeZone 開關
+                    </button>
+                </div>
+                <button type="button" onclick="closeDrawer()" class="p-1.5 text-zinc-400 hover:text-white border border-zinc-700">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- TAB 1: 具順序檔名的雲端 URL 自動排序帶入與即時預覽 -->
+            <div id="drawer-tab-url-importer" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: URL Input & Sequence Generator -->
+                <div class="lg:col-span-6 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold tracking-wider uppercase text-white flex items-center gap-1.5">
+                            <i data-lucide="link" class="w-3.5 h-3.5 text-white"></i>
+                            <span>貼上雲端檔案 URL（自動依檔名編號排序）</span>
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="fillRoseDemoUrls()" class="text-[11px] code-font text-white underline hover:text-zinc-300">
+                                載入 Rose_01~06 範例
+                            </button>
+                            <span class="text-zinc-600">|</span>
+                            <button type="button" onclick="document.getElementById('url-batch-textarea').value=''; previewParsedUrls();" class="text-[11px] code-font text-zinc-400 hover:text-white">
+                                清空
+                            </button>
+                        </div>
+                    </div>
+
+                    <textarea id="url-batch-textarea" rows="5" oninput="previewParsedUrls()" class="w-full bg-black border border-zinc-700 focus:border-white focus:outline-none p-3 text-xs code-font text-zinc-100 placeholder-zinc-600 leading-relaxed" placeholder="貼上多行雲端圖片或影片連結（順序打亂也沒關係，系統會自動依檔名數字順序 Rose_01 ~ Rose_10 排列）：&#10;https://res.cloudinary.com/.../Rose_03.jpg&#10;https://res.cloudinary.com/.../Rose_01.jpg&#10;https://res.cloudinary.com/.../Rose_02.jpg&#10;https://res.cloudinary.com/.../Rose_175_9-16.mp4"></textarea>
+
+                    <!-- Quick Sequence Range Generator -->
+                    <div class="p-3.5 bg-zinc-900/95 border border-zinc-700 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-2">
+                            <span class="text-xs code-font text-white font-bold flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 bg-white text-black text-[10px]">連號產生器</span>
+                                <span>批量產生順序網址（如 rose_01.jpg ~ rose_10.jpg）</span>
+                            </span>
+                            <button type="button" onclick="autoDetectSequenceFromUrl()" class="px-2 py-1 text-[10px] code-font font-bold bg-zinc-800 hover:bg-white hover:text-black text-white border border-zinc-600 transition-colors">
+                                ✨ 自動從貼上的單張網址辨識編號
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                            <div class="sm:col-span-7">
+                                <label class="block text-[10px] code-font text-zinc-400 mb-1">
+                                    步驟 1：網址樣板（將數字改為 <code class="text-white font-bold">{01}</code> 或 <code class="text-white font-bold">{1}</code>）
+                                </label>
+                                <input type="text" id="seq-template-input" oninput="updateSequenceHintPreview()" value="https://res.cloudinary.com/qddgnnyv/image/upload/v1793178388/Rose_{01}_1028.jpg" class="w-full bg-black border border-zinc-600 focus:border-white px-2.5 py-1.5 text-[11px] code-font text-white focus:outline-none" placeholder="貼上單張網址後點右上「自動辨識」或手動改為 {01}">
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <label class="block text-[10px] code-font text-zinc-400 mb-1">步驟 2：起始</label>
+                                <input type="number" id="seq-start-input" oninput="updateSequenceHintPreview()" value="1" min="0" max="999" class="w-full bg-black border border-zinc-600 focus:border-white px-2 py-1.5 text-[11px] code-font text-white text-center focus:outline-none">
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <label class="block text-[10px] code-font text-zinc-400 mb-1">步驟 3：結束</label>
+                                <input type="number" id="seq-end-input" oninput="updateSequenceHintPreview()" value="6" min="1" max="999" class="w-full bg-black border border-zinc-600 focus:border-white px-2 py-1.5 text-[11px] code-font text-white text-center focus:outline-none">
+                            </div>
+
+                            <div class="sm:col-span-1">
+                                <button type="button" onclick="generateSequenceUrls()" class="w-full py-1.5 px-2 bg-white hover:bg-zinc-200 text-black font-black text-xs code-font flex items-center justify-center" title="產生並加入上方清單">
+                                    產生
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-black/80 border border-zinc-800 p-2.5 text-[10px] code-font space-y-1">
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-zinc-300">
+                                <span>• <code class="text-white">{01}</code> = 兩位數補零（01, 02 ... 10）</span>
+                                <span>• <code class="text-white">{001}</code> = 三位數補零（001, 002 ...）</span>
+                                <span>• <code class="text-white">{1}</code> = 不補零純數字（1, 2 ... 10）</span>
+                            </div>
+                            <div id="seq-live-example" class="text-zinc-400 truncate pt-1 border-t border-zinc-800/80">
+                                預覽首尾產出：<span class="text-zinc-200">Rose_01_1028.jpg</span>  →  <span class="text-zinc-200">Rose_06_1028.jpg</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Target Section & Aspect Ratio Settings -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                        <div>
+                            <label class="block text-[10px] code-font text-zinc-400 mb-1">匯入目標區塊</label>
+                            <select id="import-target-section" class="w-full bg-black border border-zinc-700 px-2.5 py-2 text-xs code-font text-white focus:outline-none">
+                                <option value="__NEW__">+ 建立全新提案區塊</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] code-font text-zinc-400 mb-1">畫幅比例規格</label>
+                            <select id="import-aspect-ratio" class="w-full bg-black border border-zinc-700 px-2.5 py-2 text-xs code-font text-white focus:outline-none">
+                                <option value="aspect-9-16">9:16 直式短影 / Reels</option>
+                                <option value="aspect-4-5">4:5 直式貼文 (1080x1350)</option>
+                                <option value="aspect-16-9">16:9 橫式寬銀幕</option>
+                                <option value="aspect-1-1">1:1 正方形</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] code-font text-zinc-400 mb-1">桌面版欄數配置</label>
+                            <select id="import-grid-cols" class="w-full bg-black border border-zinc-700 px-2.5 py-2 text-xs code-font text-white focus:outline-none">
+                                <option value="3">3 欄並排 (預設提案標準)</option>
+                                <option value="2">2 欄並排 (雙版本對照)</option>
+                                <option value="1">1 欄置中 (主影片大圖)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button type="button" onclick="applySortedUrlsToProposal('replace')" class="flex-1 py-2.5 px-4 bg-white hover:bg-zinc-200 text-black font-black text-xs tracking-wider uppercase flex items-center justify-center gap-2">
+                            <i data-lucide="arrow-down-to-line" class="w-4 h-4"></i>
+                            <span>自動排序並帶入提案頁面</span>
+                        </button>
+                        <button type="button" onclick="applySortedUrlsToProposal('append')" class="py-2.5 px-4 bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-600 font-bold text-xs tracking-wider uppercase flex items-center justify-center gap-1.5">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>接續新增至區塊</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Instant Sorted Sequence Preview Box -->
+                <div class="lg:col-span-6 flex flex-col bg-black border border-zinc-800 p-3.5">
+                    <div class="flex items-center justify-between border-b border-zinc-800 pb-2 mb-3">
+                        <span class="text-xs code-font font-bold text-white flex items-center gap-2">
+                            <span class="w-2 h-2 bg-white"></span>
+                            <span>即時自動排序預覽 (<span id="parsed-url-count">0</span> 筆檔案)</span>
+                        </span>
+                        <span class="text-[10px] code-font text-zinc-400">支援 JPG / PNG / WEBP / MP4 / MOV 即時預覽</span>
+                    </div>
+                    <div id="url-sequence-preview-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[340px] overflow-y-auto custom-scroll pr-1">
+                        <div class="col-span-full py-16 text-center text-xs code-font text-zinc-500">
+                            貼上雲端網址或使用左側「連號快速產生器」，此處將自動依檔名編號排序並顯示即時縮圖/影片預覽。
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: 客製微調與版面管理面板 -->
+            <div id="drawer-tab-custom-editor" class="hidden grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Col 1: Theme & Global Style Tweaks -->
+                <div class="p-4 bg-black border border-zinc-800 space-y-3">
+                    <div class="text-xs code-font font-bold text-white uppercase">// 01. 配色與 Safe Zone 功能設定</div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] text-zinc-400 mb-1">底色 Accent Color</label>
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="theme-accent-picker" value="#f4f4f5" oninput="updateThemeAccent(this.value)" class="w-9 h-8 bg-transparent border border-zinc-700 cursor-pointer">
+                                <input type="text" id="theme-accent-hex" value="#f4f4f5" onchange="updateThemeAccent(this.value)" class="w-full bg-zinc-900 border border-zinc-700 px-2 py-1 text-xs code-font text-white">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-zinc-400 mb-1">黑白灰階 / 強調色快選</label>
+                            <div class="flex items-center gap-1.5 pt-1">
+                                <button type="button" onclick="updateThemeAccent('#f4f4f5')" class="w-6 h-6 bg-[#f4f4f5] border border-white" title="極簡霧灰 (預設黑白)"></button>
+                                <button type="button" onclick="updateThemeAccent('#ffffff')" class="w-6 h-6 bg-[#ffffff] border border-zinc-500" title="純白"></button>
+                                <button type="button" onclick="updateThemeAccent('#e4e4e7')" class="w-6 h-6 bg-[#e4e4e7] border border-zinc-600" title="冷銀灰"></button>
+                                <button type="button" onclick="updateThemeAccent('#d4d4d8')" class="w-6 h-6 bg-[#d4d4d8] border border-zinc-600" title="中性灰"></button>
+                                <button type="button" onclick="updateThemeAccent('#ffbddb')" class="w-6 h-6 bg-[#ffbddb] border border-zinc-600" title="玫瑰粉"></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] text-zinc-400 mb-1">頂部跑馬燈聲明文字</label>
+                        <input type="text" id="marquee-text-input" value="PROPOSAL PRESENTATION ONLY — ALL COPYRIGHTS AND TRADEMARKS BELONG TO THE RESPECTIVE ORIGINAL BRAND OWNERS" oninput="updateMarqueeText(this.value)" class="w-full bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 text-xs code-font text-white">
+                    </div>
+
+                    <!-- Safe Zone 手動啟用 / 取消開關 -->
+                    <div class="pt-2 border-t border-zinc-800 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-zinc-200 font-bold">Meta 9:16 Safe Zone 功能</span>
+                            <button type="button" id="btn-toggle-safezone-feature" onclick="toggleSafeZoneFeatureEnabled()" class="px-2.5 py-1 text-xs code-font font-bold bg-white text-black border border-white transition-colors">
+                                已啟用 (點擊取消)
+                            </button>
+                        </div>
+                        <div id="safezone-overlay-row" class="flex items-center justify-between text-[11px] text-zinc-400">
+                            <span>目前畫面輔助框顯示狀態</span>
+                            <button type="button" onclick="toggleMetaSafeZone()" class="px-2 py-0.5 text-[11px] code-font bg-zinc-800 hover:bg-white hover:text-black border border-zinc-600 text-zinc-200">
+                                切換顯示安全框
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Col 2: Section Management -->
+                <div class="p-4 bg-black border border-zinc-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs code-font font-bold text-white uppercase">// 02. 提案區塊結構管理</span>
+                        <button type="button" onclick="addNewProposalSection()" class="px-2.5 py-1 text-[11px] code-font font-bold bg-white text-black hover:bg-zinc-200">
+                            + 新增提案區塊
+                        </button>
+                    </div>
+                    <div id="drawer-sections-list" class="space-y-2 max-h-[190px] overflow-y-auto custom-scroll pr-1"></div>
+                </div>
+
+                <!-- Col 3: Local Persistence & Export -->
+                <div class="p-4 bg-black border border-zinc-800 space-y-3">
+                    <div class="text-xs code-font font-bold text-white uppercase">// 03. 本機執行存檔與專案還原</div>
+                    <p class="text-xs text-zinc-400 leading-relaxed">
+                        所有編輯與 URL 排序設定會自動儲存在您的瀏覽器本機空間（LocalStorage），重新開啟本機檔案仍會保留進度；亦可隨時匯出乾淨的獨立 HTML 檔案交付客戶。
+                    </p>
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button type="button" onclick="saveStateToLocal(true)" class="py-2 px-3 bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-xs code-font font-bold text-white flex items-center justify-center gap-1.5">
+                            <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                            <span>立即儲存本機</span>
+                        </button>
+                        <button type="button" onclick="resetToDefaultTemplate()" class="py-2 px-3 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs code-font text-zinc-300 hover:text-white flex items-center justify-center gap-1.5">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            <span>還原預設範本</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN PROPOSAL DOCUMENT CANVAS                                         -->
+    <!-- ===================================================================== -->
+    <main class="w-full max-w-full mx-auto px-5 sm:px-10 md:px-16 lg:px-24 pt-10 md:pt-14 pb-28 md:pb-44">
+
+        <!-- HEADER SECTION -->
+        <header id="main-header" class="mb-12 md:mb-20">
+            <!-- Top Metadata Row (Inline Editable) -->
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end mb-6 mono-text text-xs md:text-sm font-bold tracking-widest uppercase gap-2 sm:gap-4">
+                <div contenteditable="true" data-field="proposalNo" onblur="syncHeaderField(this)">PROPOSAL NO. // 2026-ROSE-1112</div>
+                <div contenteditable="true" data-field="client" onblur="syncHeaderField(this)">CLIENT: AROMASE</div>
+                <div contenteditable="true" data-field="updatedDate" onblur="syncHeaderField(this)">UPDATED: 2026.11.12</div>
+            </div>
+
+            <!-- Masthead Title -->
+            <div class="py-2 md:py-6 my-4 md:my-6">
+                <div class="flex flex-col text-left">
+                    <div contenteditable="true" data-field="subHeader" onblur="syncHeaderField(this)" class="text-xs md:text-sm font-bold tracking-widest text-black uppercase mb-2">
+                        VIDEO &amp; GRAPHIC PRODUCTION PROPOSAL
+                    </div>
+                    <h1 contenteditable="true" data-field="mainTitle" onblur="syncHeaderField(this)" class="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-[900] tracking-[-0.03em] uppercase leading-tight text-left py-1 text-black">
+                        hair thickening rose essential series proposal
+                    </h1>
+                </div>
+            </div>
+
+            <!-- HEADER SPECS COLLAPSIBLE TOGGLE BUTTON -->
+            <div class="mb-1 w-full">
+                <button type="button" id="toggle-header-specs" onclick="toggleHeaderSpecs()" class="accent-hover-target group relative inline-flex items-center justify-between px-3 md:px-5 py-2.5 text-xs md:text-sm font-extrabold uppercase tracking-widest text-black bg-white border border-black brutal-shadow brutal-btn w-full overflow-hidden">
+                    <span class="flex items-center gap-2 md:gap-3 truncate pr-1">
+                        <span id="header-specs-toggle-icon" class="inline-block transform transition-transform duration-300 font-mono text-base font-black rotate-[0deg] shrink-0">[-]</span>
+                        <span class="truncate">PROJECT SPECIFICATIONS &amp; TIMELINE // DETAILS</span>
+                    </span>
+                </button>
+            </div>
+
+            <!-- COLLAPSIBLE HEADER SPECS WRAPPER -->
+            <div id="header-specs-wrapper" class="transition-all duration-500 ease-in-out overflow-hidden opacity-100 mb-2" style="max-height: 4000px;">
+                <div id="header-specs-box" class="border border-black border-t-0 p-4 md:p-6 bg-[#f4f4f5] -mt-px brutal-shadow">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 py-2 my-2 text-xs mono-text uppercase">
+                        <!-- Spec Col 1 -->
+                        <div>
+                            <div class="font-extrabold text-black mb-2 pb-1">// VIDEO SPECIFICATIONS</div>
+                            <div class="text-black font-bold mb-1">DURATION: <span contenteditable="true" data-field="duration" onblur="syncHeaderField(this)" class="font-normal">20 SECONDS</span></div>
+                            <div class="text-black font-bold mb-1">FORMAT: <span contenteditable="true" data-field="format" onblur="syncHeaderField(this)" class="font-normal">16:9 / 4:5 / 9:16</span></div>
+                            <div class="text-black font-bold">PLATFORMS: <span contenteditable="true" data-field="platforms" onblur="syncHeaderField(this)" class="font-normal">META / GOOGLE / YOUTUBE</span></div>
+                        </div>
+
+                        <!-- Spec Col 2 -->
+                        <div>
+                            <div class="font-extrabold text-black mb-2 pb-1">// PRODUCTION TIMELINE</div>
+                            <div class="text-black font-bold mb-1">PROPOSAL: <span contenteditable="true" data-field="proposalDate" onblur="syncHeaderField(this)" class="font-normal">NOV 04</span></div>
+                            <div class="text-black font-bold">FINAL DELIVERY: <span contenteditable="true" data-field="deliveryDate" onblur="syncHeaderField(this)" class="font-normal">NOV 06</span></div>
+                        </div>
+
+                        <!-- Spec Col 3 & 4: Key Features -->
+                        <div class="md:col-span-2">
+                            <div class="flex items-center justify-between mb-2 pb-1">
+                                <span class="font-extrabold text-black">// CORE MESSAGING &amp; KEY FEATURES</span>
+                                <button type="button" onclick="addKeyFeatureItem()" class="editor-only text-[10px] code-font font-bold px-2 py-0.5 bg-black text-white hover:bg-zinc-800">
+                                    + 新增賣點
+                                </button>
+                            </div>
+                            <ul id="key-features-list" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-black font-medium leading-relaxed list-inside list-disc"></ul>
+                        </div>
+                    </div>
+
+                    <!-- Tags Row -->
+                    <div class="mt-4 flex flex-wrap items-center gap-2 text-xs font-mono">
+                        <div id="tags-container" class="flex flex-wrap gap-2"></div>
+                        <button type="button" onclick="addTagPill()" class="editor-only tag-pill bg-black !text-white hover:bg-zinc-800 cursor-pointer">
+                            + 新增標籤
+                        </button>
+                    </div>
+
+                    <!-- Confidential Badge -->
+                    <div class="mt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center mono-text text-xs md:text-sm font-medium tracking-wider uppercase gap-4 sm:gap-6">
+                        <span contenteditable="true" data-field="confidentialBadge" onblur="syncHeaderField(this)" class="security-badge">
+                            CONFIDENTIAL / HAIR THICKENING ROSE ESSENTIAL SERIES PROPOSAL
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ================================================================= -->
+        <!-- DYNAMIC PROPOSAL SECTIONS CONTAINER                               -->
+        <!-- ================================================================= -->
+        <div id="proposal-sections-container" class="space-y-8 max-w-7xl mx-auto"></div>
+
+        <!-- ADD NEW SECTION BUTTON AT BOTTOM (EDITOR ONLY) -->
+        <div class="editor-only max-w-7xl mx-auto mt-8">
+            <button type="button" onclick="addNewProposalSection()" class="w-full py-4 border-2 border-dashed border-black bg-zinc-50 hover:bg-zinc-200 text-black font-extrabold text-xs md:text-sm tracking-widest uppercase transition-colors flex items-center justify-center gap-2">
+                <i data-lucide="plus-square" class="w-4 h-4"></i>
+                <span>+ 新增提案章節區塊 (ADD NEW PROPOSAL SECTION)</span>
+            </button>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="w-full pt-16 md:pt-24 pb-8 md:pb-10 flex flex-col justify-end items-end text-xs text-black font-bold tracking-[0.15em] uppercase gap-2 text-right">
+            <div class="mono-text text-xs flex items-center justify-end gap-2">
+                <span class="text-gray-500 font-normal">OFFICIAL WEBSITE:</span>
+                <a href="https://xiaostudio.xyz" target="_blank" rel="noopener noreferrer" class="underline hover:text-gray-500 transition-colors tracking-widest font-extrabold text-black">
+                    XIAOSTUDIO.XYZ ↗
+                </a>
+            </div>
+            <div class="mono-text text-gray-500">CONFIDENTIAL PROPOSAL // FOR CLIENT REVIEW ONLY</div>
+            <div>&copy; XIAOSTUDIO. ALL RIGHTS RESERVED.</div>
+        </footer>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- SINGLE ASSET EDIT MODAL (單張素材網址 / 比例 / 標題 / 說明微調視窗)      -->
+    <!-- ===================================================================== -->
+    <div id="asset-edit-modal" class="hidden fixed inset-0 z-[9995] bg-black/80 flex items-center justify-center p-4" onclick="closeAssetEditModal()">
+        <div class="bg-white border-2 border-black brutal-shadow max-w-lg w-full p-5 space-y-4" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b border-black pb-2.5">
+                <span class="code-font text-xs font-black tracking-widest uppercase">EDIT ASSET // 單項素材微調</span>
+                <button type="button" onclick="closeAssetEditModal()" class="p-1 hover:bg-black hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block code-font font-bold mb-1">卡片標題 (CARD HEADER)</label>
+                    <input type="text" id="modal-asset-title" class="w-full border border-black px-3 py-2 code-font focus:outline-none focus:bg-zinc-100">
+                </div>
+
+                <div>
+                    <label class="block code-font font-bold mb-1">媒體檔案 URL (支援圖片 .jpg/.png/.webp 或影片 .mp4)</label>
+                    <input type="text" id="modal-asset-url" class="w-full border border-black px-3 py-2 code-font focus:outline-none focus:bg-zinc-100">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block code-font font-bold mb-1">畫幅比例 (ASPECT RATIO)</label>
+                        <select id="modal-asset-aspect" class="w-full border border-black px-2.5 py-2 code-font bg-white focus:outline-none">
+                            <option value="aspect-9-16">9:16 滿版直式</option>
+                            <option value="aspect-4-5">4:5 直式貼文</option>
+                            <option value="aspect-16-9">16:9 橫式寬銀幕</option>
+                            <option value="aspect-1-1">1:1 正方形</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block code-font font-bold mb-1">右上角日期 / 標籤</label>
+                        <input type="text" id="modal-asset-date" class="w-full border border-black px-3 py-2 code-font focus:outline-none focus:bg-zinc-100">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block code-font font-bold mb-1">底部說明文案 (CAPTION)</label>
+                    <textarea id="modal-asset-caption" rows="2" class="w-full border border-black p-2.5 mono-text focus:outline-none focus:bg-zinc-100 resize-none"></textarea>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-200">
+                <button type="button" onclick="closeAssetEditModal()" class="px-4 py-2 text-xs font-bold border border-black hover:bg-gray-100">
+                    取消
+                </button>
+                <button type="button" onclick="saveAssetModalChanges()" class="px-5 py-2 text-xs font-black bg-black text-white border border-black brutal-shadow-sm hover:bg-zinc-800">
+                    套用修改
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="app-toast">
+        <span class="w-2 h-2 bg-white shrink-0"></span>
+        <span id="toast-message">READY</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+    <!-- ===================================================================== -->
+    <script>
+        const STORAGE_KEY = 'xiaostudio_standalone_proposal_v2';
+
+        // ---------------------------------------------------------------------
+        // 1. DEFAULT PROPOSAL DATA (預設黑白極簡配色)
+        // ---------------------------------------------------------------------
+        const defaultProposalState = {
+            themeAccent: '#f4f4f5',
+            safeZoneEnabled: true,
+            marqueeText: 'PROPOSAL PRESENTATION ONLY — ALL COPYRIGHTS AND TRADEMARKS BELONG TO THE RESPECTIVE ORIGINAL BRAND OWNERS',
+            header: {
+                proposalNo: 'PROPOSAL NO. // 2026-ROSE-1112',
+                client: 'CLIENT: AROMASE',
+                updatedDate: 'UPDATED: 2026.11.12',
+                subHeader: 'VIDEO & GRAPHIC PRODUCTION PROPOSAL',
+                mainTitle: 'hair thickening rose essential series proposal',
+                duration: '20 SECONDS',
+                format: '16:9 / 4:5 / 9:16',
+                platforms: 'META / GOOGLE / YOUTUBE',
+                proposalDate: 'NOV 04',
+                deliveryDate: 'NOV 06',
+                confidentialBadge: 'CONFIDENTIAL / HAIR THICKENING ROSE ESSENTIAL SERIES PROPOSAL',
+                keyFeatures: [
+                    'NATURAL ROSE ESSENTIAL EXTRACT',
+                    'DEEP SCALP NOURISHING FORMULA',
+                    'SILKY SMOOTH HAIR TEXTURE',
+                    'LONG-LASTING BOTANICAL FRAGRANCE'
+                ],
+                tags: [
+                    '20261112 Rose Essential Series',
+                    'Rose Conditioner',
+                    'META / Google',
+                    'Rose Botanical',
+                    'Scalp Care'
+                ]
+            },
+            sections: [
+                {
+                    id: 'sec-1112-video',
+                    isOpen: true,
+                    buttonTitle: 'NEW PROPOSAL 1112 // VIDEO EDITING PROPOSAL (9:16 VERTICAL)',
+                    badgeLabel: 'NEW RELEASE // 2026.11.12 VIDEO EDITING PROPOSAL',
+                    subHeading: 'VIDEO EDITING PROPOSAL 20261112 // HAIR THICKENING ROSE ESSENTIAL SERIES',
+                    specLine: 'SPEC: 9:16 FULL VERTICAL FORMAT (1080x1920) // LATEST EDIT CUT',
+                    gridCols: 1,
+                    showSafeZoneBtn: false,
+                    assets: [
+                        {
+                            id: 'asset-1112-1',
+                            title: 'ROSE VIDEO EDITING // 1112 CUT (9:16)',
+                            dateTag: '2026.11.12',
+                            url: 'https://res.cloudinary.com/qddgnnyv/video/upload/v1794484602/Rose_175_9-16.mp4#t=0.1',
+                            aspect: 'aspect-9-16',
+                            caption: 'Latest 9:16 vertical video editing cut proposal (Rose_175_9-16) for client preview'
+                        }
+                    ]
+                },
+                {
+                    id: 'sec-1109-conditioner',
+                    isOpen: true,
+                    buttonTitle: 'NEW PROPOSAL 1109 // ROSE CONDITIONER VISUAL CONCEPTS (CUT 1 - CUT 4)',
+                    badgeLabel: 'NEW PROPOSAL // 2026.11.04 ROSE CONDITIONER VISUAL CONCEPT',
+                    subHeading: 'ROSE CONDITIONER VISUAL PROPOSAL 1109 // CUT 1 - CUT 4',
+                    specLine: 'SPEC: 9:16 VERTICAL FORMAT // 3 COLUMNS ON DESKTOP',
+                    gridCols: 3,
+                    showSafeZoneBtn: true,
+                    assets: [
+                        {
+                            id: 'asset-cond-00',
+                            title: 'CUT 1 // ROSE_CONDITIONER_00 (9:16)',
+                            dateTag: '2026.11.09',
+                            url: 'https://res.cloudinary.com/qddgnnyv/image/upload/v1793777034/Rose_%E4%BF%AE%E8%AD%B7%E7%B4%A0_00.jpg',
+                            aspect: 'aspect-9-16',
+                            caption: 'Cut 1 - Rose conditioner visual concept 00 (Series Introduction)'
+                        },
+                        {
+                            id: 'asset-cond-01',
+                            title: 'CUT 1 // ROSE_CONDITIONER_01 (9:16)',
+                            dateTag: '2026.11.09',
+                            url: 'https://res.cloudinary.com/qddgnnyv/image/upload/v1793777034/Rose_%E4%BF%AE%E8%AD%B7%E7%B4%A0_01.jpg',
+                            aspect: 'aspect-9-16',
+                            caption: 'Cut 1 - Rose conditioner visual concept 01 (Repair Core Showcase)'
+                        },
+                        {
+                            id: 'asset-cond-02',
+                            title: 'CUT 2 // ROSE_CONDITIONER_02 (9:16)',
+                            dateTag: '2026.11.09',
+                            url: 'https://res.cloudinary.com/qddgnnyv/image/upload/v1793777034/Rose_%E4%BF%AE%E8%AD%B7%E7%B4%A0_02.jpg',
+                            aspect: 'aspect-9-16',
+                            caption: 'Cut 2 - Rose conditioner visual concept 02 (Texture & Smoothness Details)'
+                        },
+                        {
+                            id: 'asset-cond-03',
+                            title: 'CUT 3 // ROSE_CONDITIONER_03 (9:16)',
+                            dateTag: '2026.11.09',
+                            url: 'https://res.cloudinary.com/qddgnnyv/image/upload/v1793777034/Rose_%E4%BF%AE%E8%AD%B7%E7%B4%A0_03.jpg',
+                            aspect: 'aspect-9-16',
+                            caption: 'Cut 3 - Rose conditioner visual concept 03 (Botanical Fragrance & Nourishment)'
+                        },
+                        {
+                            id: 'asset-cond-04',
+                            title: 'CUT 3 // ROSE_CONDITIONER_04 (9:16)',
+                            dateTag: '2026.11.09',
+                            url: 'https://res.cloudinary.com/qddgnnyv/image/upload/v1793777034/Rose_%E4%BF%AE%E8%AD%B7%E7%B4%A0_04.jpg',
+                            aspect: 'aspect-9-16',
+                            caption: 'Cut 3 - Rose conditioner visual concept 04 (Deep Repair Effect)'
+                        },
+                        {
+                            id: 'asset-cond-05',
+                            title: 'CUT 3 // ROSE_CONDITIONER_05 (9:16)',
+                            dateTag: '2026.11.09',
+                            url: 'https://res.cloudinary.com/qddgnnyv/image/upload/v1793777034/Rose_%E4%BF%AE%E8%AD%B7%E7%B4%A0_05.jpg',
+                            aspect: 'aspect-9-16',
+                            caption: 'Cut 3 - Rose conditioner visual concept 05 (Silk Gloss Presentation)'
+                        }
+                    ]
+                }
+            ]
+        };
+
+        let appState = loadStateFromLocal() || JSON.parse(JSON.stringify(defaultProposalState));
+        let editingModalContext = { sectionId: null, assetId: null };
+
+        // ---------------------------------------------------------------------
+        // 2. UTILITIES (Natural URL Sorting, Media Type Detection, Toast)
+        // ---------------------------------------------------------------------
+        function isVideoUrl(url) {
+            if (!url || typeof url !== 'string') return false;
+            if (url.startsWith('data:video/')) return true;
+            const cleanUrl = url.split('?')[0].split('#')[0].toLowerCase();
+            return /\.(mp4|webm|mov|m4v|ogg)$/.test(cleanUrl);
+        }
+
+        function extractFilenameFromUrl(url) {
+            try {
+                const clean = url.split('?')[0].split('#')[0];
+                const parts = clean.split('/');
+                const last = decodeURIComponent(parts[parts.length - 1] || '');
+                return last || url;
+            } catch (e) {
+                return url;
+            }
+        }
+
+        // 自然數字檔名排序 (例如 rose_01.jpg, rose_02.jpg, ..., rose_10.jpg)
+        function naturalCompareUrls(a, b) {
+            const nameA = extractFilenameFromUrl(a);
+            const nameB = extractFilenameFromUrl(b);
+            return nameA.localeCompare(nameB, undefined, { numeric: true, sensitivity: 'base' });
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('app-toast');
+            const msgEl = document.getElementById('toast-message');
+            if (!toast || !msgEl) return;
+            msgEl.textContent = msg;
+            toast.classList.add('active');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('active'), 2600);
+        }
+
+        // ---------------------------------------------------------------------
+        // 3. LOCAL STORAGE PERSISTENCE
+        // ---------------------------------------------------------------------
+        function saveStateToLocal(notify = false) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                if (notify) showToast('已儲存至本機瀏覽器空間 (LOCAL STORAGE SAVED)');
+            } catch (e) {
+                if (notify) showToast('儲存失敗：瀏覽器空間限制');
+            }
+        }
+
+        function loadStateFromLocal() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function resetToDefaultTemplate() {
+            localStorage.removeItem(STORAGE_KEY);
+            appState = JSON.parse(JSON.stringify(defaultProposalState));
+            renderEntireApp();
+            showToast('已還原為預設提案範本');
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. STUDIO DRAWER & SEQUENCE URL IMPORTER
+        // ---------------------------------------------------------------------
+        let activeDrawerTab = null;
+
+        function toggleDrawer(tabName) {
+            const drawer = document.getElementById('studio-drawer');
+            if (!drawer) return;
+
+            if (!drawer.classList.contains('hidden') && activeDrawerTab === tabName) {
+                closeDrawer();
+                return;
+            }
+
+            drawer.classList.remove('hidden');
+            switchDrawerTab(tabName);
+            populateTargetSectionDropdown();
+            renderDrawerSectionsList();
+        }
+
+        function closeDrawer() {
+            const drawer = document.getElementById('studio-drawer');
+            if (drawer) drawer.classList.add('hidden');
+            activeDrawerTab = null;
+        }
+
+        function switchDrawerTab(tabName) {
+            activeDrawerTab = tabName;
+            const urlTab = document.getElementById('drawer-tab-url-importer');
+            const editTab = document.getElementById('drawer-tab-custom-editor');
+            const btnUrl = document.getElementById('tab-btn-url');
+            const btnEdit = document.getElementById('tab-btn-edit');
+
+            if (tabName === 'url-importer') {
+                urlTab.classList.remove('hidden');
+                editTab.classList.add('hidden');
+                btnUrl.className = 'px-3 py-1.5 text-xs code-font font-bold bg-[#ffbddb] text-black';
+                btnEdit.className = 'px-3 py-1.5 text-xs code-font font-bold bg-zinc-800 text-zinc-300 hover:text-white';
+            } else {
+                urlTab.classList.add('hidden');
+                editTab.classList.remove('hidden');
+                btnUrl.className = 'px-3 py-1.5 text-xs code-font font-bold bg-zinc-800 text-zinc-300 hover:text-white';
+                btnEdit.className = 'px-3 py-1.5 text-xs code-font font-bold bg-[#ffbddb] text-black';
+            }
+        }
+
+        function populateTargetSectionDropdown() {
+            const select = document.getElementById('import-target-section');
+            if (!select) return;
+            const currentVal = select.value;
+            select.innerHTML = `<option value="__NEW__">+ 建立全新提案區塊</option>` +
+                appState.sections.map((sec, idx) =>
+                    `<option value="${sec.id}">0${idx + 1}. ${escapeHtml(sec.buttonTitle)}</option>`
+                ).join('');
+            if (appState.sections.some(s => s.id === currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        function fillRoseDemoUrls() {
+            const demoUrls = [
+                'https://res.cloudinary.com/qddgnnyv/image/upload/v1793178388/Rose_03_1028.jpg',
+                'https://res.cloudinary.com/qddgnnyv/image/upload/v1793178388/Rose_01_1028.jpg',
+                'https://res.cloudinary.com/qddgnnyv/image/upload/v1793178388/Rose_06_1028.jpg',
+                'https://res.cloudinary.com/qddgnnyv/image/upload/v1793178388/Rose_02_1028.jpg',
+                'https://res.cloudinary.com/qddgnnyv/image/upload/v1793178388/Rose_05_1028.jpg',
+                'https://res.cloudinary.com/qddgnnyv/image/upload/v1793178388/Rose_04_1028.jpg'
+            ];
+            document.getElementById('url-batch-textarea').value = demoUrls.join('\n');
+            previewParsedUrls();
+            showToast('已載入亂序範例網址並自動依 Rose_01 ~ 06 排序預覽');
+        }
+
+        function formatTokenUrl(template, num) {
+            let url = template;
+            // Replace {001}, {01}, {1} tokens dynamically
+            url = url.replace(/\{(0+)1\}/g, (_, zeros) => String(num).padStart(zeros.length + 1, '0'));
+            url = url.replace(/\{1\}/g, String(num));
+            return url;
+        }
+
+        function updateSequenceHintPreview() {
+            const template = document.getElementById('seq-template-input')?.value.trim() || '';
+            const start = parseInt(document.getElementById('seq-start-input')?.value, 10);
+            const end = parseInt(document.getElementById('seq-end-input')?.value, 10);
+            const previewEl = document.getElementById('seq-live-example');
+            if (!previewEl) return;
+
+            if (!template || isNaN(start) || isNaN(end) || end < start) {
+                previewEl.innerHTML = `<span class="text-red-400">請輸入有效樣板（包含 {01} 或 {1}）與正確的起始/結束編號</span>`;
+                return;
+            }
+            if (!/\{0*1\}/.test(template)) {
+                previewEl.innerHTML = `<span class="text-amber-300">提醒：樣板中尚未標記 {01} 或 {1}，可點擊右上「✨ 自動辨識編號」自動替換</span>`;
+                return;
+            }
+
+            const firstFile = extractFilenameFromUrl(formatTokenUrl(template, start));
+            const lastFile = extractFilenameFromUrl(formatTokenUrl(template, end));
+            previewEl.innerHTML = `預覽首尾產出（共 ${end - start + 1} 筆）：<span class="text-[#ffbddb]">${escapeHtml(firstFile)}</span>  →  <span class="text-[#ffbddb]">${escapeHtml(lastFile)}</span>`;
+        }
+
+        // 自動從單張網址檔名辨識數字並轉換成 {01} / {1} 樣板
+        function autoDetectSequenceFromUrl() {
+            const seqInput = document.getElementById('seq-template-input');
+            const batchText = document.getElementById('url-batch-textarea').value.trim();
+            let rawUrl = seqInput.value.trim();
+
+            // 若樣板欄位已是預設或無網址，改抓上方文字框的第一行網址
+            if ((!rawUrl.startsWith('http') || /\{0*1\}/.test(rawUrl)) && batchText) {
+                const firstLine = batchText.split(/[\r\n]+/).map(s => s.trim()).find(s => s.startsWith('http'));
+                if (firstLine) rawUrl = firstLine;
+            }
+
+            if (!rawUrl.startsWith('http')) {
+                showToast('請先在樣板欄或上方貼上一張完整圖片/影片網址（例如 .../Rose_01.jpg）');
+                return;
+            }
+
+            // 只針對網址最後一段「檔名」尋找最後一組數字（避免誤改到 Cloudinary 的 /v1793178388/ 版本號）
+            const lastSlashIdx = rawUrl.lastIndexOf('/');
+            const prefix = rawUrl.slice(0, lastSlashIdx + 1);
+            const filename = rawUrl.slice(lastSlashIdx + 1);
+
+            const match = filename.match(/^(.*?)(\d+)([^\d]*)$/);
+            if (!match) {
+                showToast('檔名中未偵測到數字編號，請手動將編號位置改為 {01}');
+                return;
+            }
+
+            const [, beforeNum, numStr, afterNum] = match;
+            const token = numStr.length > 1 ? `{${'0'.repeat(numStr.length - 1)}1}` : '{1}';
+            const detectedTemplate = `${prefix}${beforeNum}${token}${afterNum}`;
+
+            seqInput.value = detectedTemplate;
+            document.getElementById('seq-start-input').value = parseInt(numStr, 10) || 1;
+            updateSequenceHintPreview();
+            showToast(`已自動將檔名編號「${numStr}」轉換為 ${token} 樣板！`);
+        }
+
+        function generateSequenceUrls() {
+            const template = document.getElementById('seq-template-input').value.trim();
+            const start = parseInt(document.getElementById('seq-start-input').value, 10);
+            const end = parseInt(document.getElementById('seq-end-input').value, 10);
+
+            if (!template || isNaN(start) || isNaN(end) || end < start) {
+                showToast('請確認網址樣板與起訖編號格式正確');
+                return;
+            }
+
+            if (!/\{0*1\}/.test(template)) {
+                showToast('樣板中需包含 {01} 或 {1} 代表要遞增的編號位置');
+                return;
+            }
+
+            const generated = [];
+            for (let i = start; i <= end; i++) {
+                generated.push(formatTokenUrl(template, i));
+            }
+
+            const textarea = document.getElementById('url-batch-textarea');
+            const existing = textarea.value.trim();
+            textarea.value = existing ? `${existing}\n${generated.join('\n')}` : generated.join('\n');
+            previewParsedUrls();
+            showToast(`已產生 ${generated.length} 筆連號雲端網址並自動排序`);
+        }
+
+        function getSortedUrlsFromTextarea() {
+            const raw = document.getElementById('url-batch-textarea').value || '';
+            const urls = raw
+                .split(/[\r\n]+/)
+                .map(line => line.trim())
+                .filter(line => line.length > 0 && (line.startsWith('http://') || line.startsWith('https://') || line.startsWith('data:')));
+            return urls.sort(naturalCompareUrls);
+        }
+
+        function previewParsedUrls() {
+            const sorted = getSortedUrlsFromTextarea();
+            const countEl = document.getElementById('parsed-url-count');
+            const grid = document.getElementById('url-sequence-preview-grid');
+            if (countEl) countEl.textContent = sorted.length;
+            if (!grid) return;
+
+            if (sorted.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-16 text-center text-xs code-font text-zinc-500">
+                        貼上雲端網址或使用左側「連號快速產生器」，此處將自動依檔名編號排序並顯示即時縮圖/影片預覽。
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = sorted.map((url, idx) => {
+                const filename = extractFilenameFromUrl(url);
+                const isVideo = isVideoUrl(url);
+                const mediaHtml = isVideo
+                    ? `<video src="${escapeHtml(url)}" muted playsinline preload="metadata" class="w-full h-full object-cover bg-zinc-900"></video>`
+                    : `<img src="${escapeHtml(url)}" alt="${escapeHtml(filename)}" loading="lazy" onerror="this.src='https://placehold.co/360x640/18181b/a1a1aa?text=LOAD+ERROR'" class="w-full h-full object-cover bg-zinc-900">`;
+
+                return `
+                    <div class="border border-zinc-700 bg-zinc-950 overflow-hidden flex flex-col">
+                        <div class="relative aspect-[9/14] bg-black overflow-hidden">
+                            ${mediaHtml}
+                            <div class="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-black/90 border border-zinc-600 text-[10px] code-font font-bold text-[#ffbddb]">
+                                #${String(idx + 1).padStart(2, '0')} • ${isVideo ? 'VIDEO' : 'IMG'}
+                            </div>
+                        </div>
+                        <div class="p-1.5 text-[10px] code-font text-zinc-300 truncate border-t border-zinc-800" title="${escapeHtml(filename)}">
+                            ${escapeHtml(filename)}
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function applySortedUrlsToProposal(mode = 'replace') {
+            const sortedUrls = getSortedUrlsFromTextarea();
+            if (sortedUrls.length === 0) {
+                showToast('請先輸入至少一筆有效的雲端檔案 URL');
+                return;
+            }
+
+            const targetSectionId = document.getElementById('import-target-section').value;
+            const aspect = document.getElementById('import-aspect-ratio').value;
+            const gridCols = parseInt(document.getElementById('import-grid-cols').value, 10) || 3;
+
+            const buildAssets = (startIndex = 0) => sortedUrls.map((url, idx) => {
+                const seqNum = String(startIndex + idx + 1).padStart(2, '0');
+                const filename = extractFilenameFromUrl(url);
+                const isVideo = isVideoUrl(url);
+                return {
+                    id: `asset-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+                    title: `VISUAL // ${seqNum} (${isVideo ? 'VIDEO' : '9:16'})`,
+                    dateTag: appState.header.updatedDate.replace('UPDATED:', '').trim() || '2026.11.12',
+                    url,
+                    aspect,
+                    caption: `Visual concept ${seqNum} — ${filename}`
+                };
+            });
+
+            if (targetSectionId === '__NEW__') {
+                const newSec = {
+                    id: `sec-${Date.now()}`,
+                    isOpen: true,
+                    buttonTitle: `NEW VISUAL PROPOSAL // AUTO-SORTED SEQUENCE (${sortedUrls.length} ASSETS)`,
+                    badgeLabel: `NEW PROPOSAL // ${appState.header.updatedDate.replace('UPDATED:', '').trim()} VISUAL CONCEPT`,
+                    subHeading: `VISUAL PROPOSAL SEQUENCE // ${sortedUrls.length} ASSETS`,
+                    specLine: `SPEC: ${aspect.replace('aspect-', '').replace('-', ':').toUpperCase()} FORMAT // ${gridCols} COLUMNS ON DESKTOP`,
+                    gridCols,
+                    showSafeZoneBtn: aspect === 'aspect-9-16',
+                    assets: buildAssets(0)
+                };
+                appState.sections.unshift(newSec);
+            } else {
+                const sec = appState.sections.find(s => s.id === targetSectionId);
+                if (sec) {
+                    sec.isOpen = true;
+                    sec.gridCols = gridCols;
+                    if (mode === 'replace') {
+                        sec.assets = buildAssets(0);
+                    } else {
+                        sec.assets = [...sec.assets, ...buildAssets(sec.assets.length)];
+                    }
+                }
+            }
+
+            saveStateToLocal(false);
+            renderEntireApp();
+            populateTargetSectionDropdown();
+            showToast(`已依檔名順序帶入 ${sortedUrls.length} 筆提案素材！`);
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. RENDERING & INLINE EDITING HANDLERS
+        // ---------------------------------------------------------------------
+        function renderEntireApp() {
+            applyThemeAccent(appState.themeAccent);
+            updateMarqueeDOM(appState.marqueeText);
+            renderHeader();
+            renderSections();
+            renderDrawerSectionsList();
+            lucide.createIcons();
+        }
+
+        function applyThemeAccent(hex) {
+            if (!hex) return;
+            appState.themeAccent = hex;
+            document.documentElement.style.setProperty('--accent-pink', hex);
+            const picker = document.getElementById('theme-accent-picker');
+            const hexInput = document.getElementById('theme-accent-hex');
+            if (picker && picker.value !== hex) picker.value = hex;
+            if (hexInput && hexInput.value !== hex) hexInput.value = hex;
+
+            const specsBox = document.getElementById('header-specs-box');
+            if (specsBox) specsBox.style.backgroundColor = hex;
+
+            // Update hover style dynamically
+            let dynStyle = document.getElementById('dynamic-accent-style');
+            if (!dynStyle) {
+                dynStyle = document.createElement('style');
+                dynStyle.id = 'dynamic-accent-style';
+                document.head.appendChild(dynStyle);
+            }
+            dynStyle.textContent = `.accent-hover-target:hover { background-color: ${hex} !important; }`;
+        }
+
+        function updateThemeAccent(hex) {
+            if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) return;
+            applyThemeAccent(hex);
+            saveStateToLocal(false);
+        }
+
+        function updateMarqueeText(text) {
+            appState.marqueeText = text;
+            updateMarqueeDOM(text);
+            saveStateToLocal(false);
+        }
+
+        function updateMarqueeDOM(text) {
+            const track = document.getElementById('marquee-track-content');
+            if (!track) return;
+            const safe = escapeHtml(text);
+            track.innerHTML = `
+                <span class="px-6">${safe}</span>
+                <span class="px-6">${safe}</span>
+                <span class="px-6">${safe}</span>
+                <span class="px-6">${safe}</span>
+            `;
+        }
+
+        function renderHeader() {
+            const h = appState.header;
+            document.querySelectorAll('[data-field]').forEach(el => {
+                const key = el.dataset.field;
+                if (h[key] !== undefined) el.textContent = h[key];
+            });
+
+            // Key Features
+            const kfList = document.getElementById('key-features-list');
+            if (kfList) {
+                kfList.innerHTML = h.keyFeatures.map((feat, idx) => `
+                    <li class="group flex items-center justify-between gap-2">
+                        <span contenteditable="true" onblur="updateKeyFeature(${idx}, this.textContent)" class="flex-1">${escapeHtml(feat)}</span>
+                        <button type="button" onclick="removeKeyFeature(${idx})" class="editor-only opacity-0 group-hover:opacity-100 text-[10px] code-font px-1 bg-black text-white" title="刪除">×</button>
+                    </li>
+                `).join('');
+            }
+
+            // Tags
+            const tagsContainer = document.getElementById('tags-container');
+            if (tagsContainer) {
+                tagsContainer.innerHTML = h.tags.map((tag, idx) => `
+                    <span class="tag-pill group">
+                        <span contenteditable="true" onblur="updateTagPill(${idx}, this.textContent)">${escapeHtml(tag)}</span>
+                        <button type="button" onclick="removeTagPill(${idx})" class="editor-only text-black hover:text-red-600 font-black ml-1" title="移除標籤">×</button>
+                    </span>
+                `).join('');
+            }
+        }
+
+        function syncHeaderField(el) {
+            const key = el.dataset.field;
+            if (!key) return;
+            appState.header[key] = el.textContent.trim();
+            saveStateToLocal(false);
+        }
+
+        function addKeyFeatureItem() {
+            appState.header.keyFeatures.push('NEW KEY PRODUCT FEATURE');
+            renderHeader();
+            saveStateToLocal(false);
+        }
+
+        function updateKeyFeature(idx, val) {
+            appState.header.keyFeatures[idx] = val.trim();
+            saveStateToLocal(false);
+        }
+
+        function removeKeyFeature(idx) {
+            appState.header.keyFeatures.splice(idx, 1);
+            renderHeader();
+            saveStateToLocal(false);
+        }
+
+        function addTagPill() {
+            appState.header.tags.push('NEW TAG');
+            renderHeader();
+            saveStateToLocal(false);
+        }
+
+        function updateTagPill(idx, val) {
+            appState.header.tags[idx] = val.trim();
+            saveStateToLocal(false);
+        }
+
+        function removeTagPill(idx) {
+            appState.header.tags.splice(idx, 1);
+            renderHeader();
+            saveStateToLocal(false);
+        }
+
+        function renderSections() {
+            const container = document.getElementById('proposal-sections-container');
+            if (!container) return;
+
+            container.innerHTML = appState.sections.map((sec, sIdx) => {
+                const gridClass = sec.gridCols === 1
+                    ? 'grid-cols-1 max-w-md mx-auto'
+                    : sec.gridCols === 2
+                        ? 'grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto'
+                        : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
+
+                const assetsHtml = sec.assets.map((asset, aIdx) => {
+                    const isVideo = isVideoUrl(asset.url);
+                    const mediaHtml = isVideo
+                        ? `
+                            <div class="project-image-container ${asset.aspect} w-full rounded-sm overflow-hidden relative bg-black">
+                                <div class="meta-safe-zone-916"></div>
+                                <video controls controlsList="nodownload" playsinline preload="metadata" class="w-full h-full object-cover">
+                                    <source src="${escapeHtml(asset.url)}" type="video/mp4">
+                                    Your browser does not support the video tag.
+                                </video>
+                            </div>`
+                        : `
+                            <div class="project-image-container ${asset.aspect} w-full rounded-sm overflow-hidden relative">
+                                <div class="asset-protection-layer"></div>
+                                <div class="meta-safe-zone-916"></div>
+                                <img src="${escapeHtml(asset.url)}"
+                                     alt="${escapeHtml(asset.title)}"
+                                     loading="lazy" decoding="async"
+                                     onerror="this.src='https://placehold.co/720x1280/f3f4f6/000000?text=IMAGE+PREVIEW'"
+                                     class="project-asset">
+                            </div>`;
+
+                    return `
+                        <div class="project-card group/card flex flex-col gap-3 w-full relative">
+                            <!-- Editor Hover Toolbar for Single Card -->
+                            <div class="editor-only opacity-0 group-hover/card:opacity-100 transition-opacity flex items-center justify-between bg-black text-white px-2 py-1 text-[10px] code-font">
+                                <span>ITEM #${String(aIdx + 1).padStart(2, '0')}</span>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" onclick="moveAssetInSection('${sec.id}', ${aIdx}, -1)" class="px-1.5 hover:bg-zinc-700" title="往前移動">←</button>
+                                    <button type="button" onclick="moveAssetInSection('${sec.id}', ${aIdx}, 1)" class="px-1.5 hover:bg-zinc-700" title="往後移動">→</button>
+                                    <button type="button" onclick="openAssetEditModal('${sec.id}', '${asset.id}')" class="px-1.5 bg-white text-black font-bold hover:bg-zinc-200" title="編輯網址與比例">編輯</button>
+                                    <button type="button" onclick="deleteAssetFromSection('${sec.id}', '${asset.id}')" class="px-1.5 hover:bg-zinc-700" title="刪除卡片">×</button>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between mono-text text-xs font-bold gap-2">
+                                <span contenteditable="true" onblur="updateAssetField('${sec.id}', '${asset.id}', 'title', this.textContent)">${escapeHtml(asset.title)}</span>
+                                <span contenteditable="true" onblur="updateAssetField('${sec.id}', '${asset.id}', 'dateTag', this.textContent)" class="text-gray-400 shrink-0">${escapeHtml(asset.dateTag || '')}</span>
+                            </div>
+
+                            ${mediaHtml}
+
+                            <div contenteditable="true" onblur="updateAssetField('${sec.id}', '${asset.id}', 'caption', this.textContent)" class="mono-text text-xs uppercase text-gray-600 pt-1 leading-relaxed">
+                                ${escapeHtml(asset.caption)}
+                            </div>
+                        </div>`;
+                }).join('');
+
+                return `
+                    <section id="${sec.id}" class="pb-2">
+                        <!-- Accordion Toggle Bar -->
+                        <div class="mb-1 w-full flex items-stretch gap-1.5">
+                            <button type="button" onclick="toggleSectionAccordion('${sec.id}')" class="accent-hover-target group relative inline-flex items-center justify-between px-3 md:px-5 py-2.5 text-xs md:text-sm font-extrabold uppercase tracking-widest text-black bg-white border border-black brutal-shadow brutal-btn flex-1 overflow-hidden">
+                                <span class="flex items-center gap-2 md:gap-3 truncate pr-1">
+                                    <span class="inline-block transform transition-transform duration-300 font-mono text-base font-black ${sec.isOpen ? 'rotate-0' : 'rotate-[-90deg]'} shrink-0">
+                                        ${sec.isOpen ? '[-]' : '[+]'}
+                                    </span>
+                                    <span contenteditable="true" onclick="event.stopPropagation()" onblur="updateSectionField('${sec.id}', 'buttonTitle', this.textContent)" class="truncate">
+                                        ${escapeHtml(sec.buttonTitle)}
+                                    </span>
+                                </span>
+                            </button>
+
+                            <!-- Section Order & Delete Controls (Editor Only) -->
+                            <div class="editor-only flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="moveSectionOrder(${sIdx}, -1)" class="h-full px-2.5 bg-white border border-black brutal-shadow-sm hover:bg-black hover:text-white text-xs code-font font-bold" title="上移區塊">↑</button>
+                                <button type="button" onclick="moveSectionOrder(${sIdx}, 1)" class="h-full px-2.5 bg-white border border-black brutal-shadow-sm hover:bg-black hover:text-white text-xs code-font font-bold" title="下移區塊">↓</button>
+                                <button type="button" onclick="deleteProposalSection('${sec.id}')" class="h-full px-2.5 bg-white border border-black brutal-shadow-sm hover:bg-red-600 hover:text-white text-xs code-font font-bold" title="刪除此區塊">×</button>
+                            </div>
+                        </div>
+
+                        <!-- Section Body -->
+                        <div class="transition-all duration-500 ease-in-out overflow-hidden ${sec.isOpen ? 'opacity-100 mb-2' : 'max-h-0 opacity-0 mb-0'}" style="${sec.isOpen ? 'max-height: 24000px;' : 'max-height: 0px;'}">
+                            <div class="border border-black border-t-0 p-4 md:p-8 bg-white -mt-px brutal-shadow">
+                                <div contenteditable="true" onblur="updateSectionField('${sec.id}', 'badgeLabel', this.textContent)" class="mb-2 text-xs font-bold tracking-widest text-black uppercase">
+                                    ${escapeHtml(sec.badgeLabel)}
+                                </div>
+
+                                <div class="mono-text text-xs font-bold tracking-widest text-black uppercase mb-6 flex flex-col md:flex-row justify-between items-start md:items-center w-full pb-3 gap-3 border-b border-gray-200">
+                                    <div class="flex flex-col gap-1">
+                                        <span contenteditable="true" onblur="updateSectionField('${sec.id}', 'subHeading', this.textContent)">${escapeHtml(sec.subHeading)}</span>
+                                        <span contenteditable="true" onblur="updateSectionField('${sec.id}', 'specLine', this.textContent)" class="text-gray-500 font-normal">${escapeHtml(sec.specLine)}</span>
+                                    </div>
+
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <!-- Grid Column Quick Switcher (Editor Only) -->
+                                        <div class="editor-only inline-flex border border-black text-[10px] code-font">
+                                            <button type="button" onclick="setSectionCols('${sec.id}', 1)" class="px-2 py-1 ${sec.gridCols === 1 ? 'bg-black text-white' : 'bg-white text-black'}">1欄</button>
+                                            <button type="button" onclick="setSectionCols('${sec.id}', 2)" class="px-2 py-1 border-l border-black ${sec.gridCols === 2 ? 'bg-black text-white' : 'bg-white text-black'}">2欄</button>
+                                            <button type="button" onclick="setSectionCols('${sec.id}', 3)" class="px-2 py-1 border-l border-black ${sec.gridCols === 3 ? 'bg-black text-white' : 'bg-white text-black'}">3欄</button>
+                                        </div>
+
+                                        <button type="button" onclick="addBlankAssetToSection('${sec.id}')" class="editor-only inline-flex items-center gap-1 px-2.5 py-1.5 text-xs code-font font-bold bg-black text-white border border-black brutal-shadow-sm hover:bg-zinc-800">
+                                            <span>+ 新增素材卡片</span>
+                                        </button>
+
+                                        ${appState.safeZoneEnabled !== false ? `
+                                        <button type="button" onclick="toggleMetaSafeZone()" class="safe-zone-toggle-btn inline-flex items-center gap-2 px-3 py-1.5 text-xs font-mono font-bold tracking-wider text-black bg-gray-100 hover:bg-black hover:text-white border border-black transition-all brutal-shadow-sm">
+                                            <span class="safe-zone-icon inline-block w-2.5 h-2.5 border border-black bg-white"></span>
+                                            <span>TOGGLE META 9:16 SAFE ZONE</span>
+                                        </button>` : ''}
+                                    </div>
+                                </div>
+
+                                <div class="grid ${gridClass} gap-6 md:gap-8 w-full items-start">
+                                    ${assetsHtml}
+                                </div>
+                            </div>
+                        </div>
+                    </section>`;
+            }).join('');
+
+            syncSafeZoneButtonStyles();
+        }
+
+        function renderDrawerSectionsList() {
+            const list = document.getElementById('drawer-sections-list');
+            if (!list) return;
+            list.innerHTML = appState.sections.map((sec, idx) => `
+                <div class="flex items-center justify-between gap-2 p-2 bg-zinc-900 border border-zinc-700 text-xs">
+                    <span class="code-font text-zinc-200 truncate">0${idx + 1}. ${escapeHtml(sec.buttonTitle)}</span>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <span class="text-[10px] code-font text-zinc-400 mr-1">${sec.assets.length} 項</span>
+                        <button type="button" onclick="deleteProposalSection('${sec.id}')" class="px-1.5 py-0.5 bg-zinc-800 hover:bg-red-700 text-zinc-300 hover:text-white code-font">刪除</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. SECTION & ASSET CRUD OPERATIONS
+        // ---------------------------------------------------------------------
+        function toggleHeaderSpecs() {
+            const wrapper = document.getElementById('header-specs-wrapper');
+            const icon = document.getElementById('header-specs-toggle-icon');
+            if (!wrapper || !icon) return;
+            const isClosed = wrapper.style.maxHeight === '0px';
+            wrapper.style.maxHeight = isClosed ? '4000px' : '0px';
+            wrapper.style.opacity = isClosed ? '1' : '0';
+            icon.innerText = isClosed ? '[-]' : '[+]';
+            icon.style.transform = isClosed ? 'rotate(0deg)' : 'rotate(-90deg)';
+        }
+
+        function toggleSectionAccordion(secId) {
+            const sec = appState.sections.find(s => s.id === secId);
+            if (!sec) return;
+            sec.isOpen = !sec.isOpen;
+            saveStateToLocal(false);
+            renderSections();
+            lucide.createIcons();
+        }
+
+        function updateSectionField(secId, field, value) {
+            const sec = appState.sections.find(s => s.id === secId);
+            if (!sec) return;
+            sec[field] = value.trim();
+            saveStateToLocal(false);
+            renderDrawerSectionsList();
+        }
+
+        function setSectionCols(secId, cols) {
+            const sec = appState.sections.find(s => s.id === secId);
+            if (!sec) return;
+            sec.gridCols = cols;
+            saveStateToLocal(false);
+            renderSections();
+            lucide.createIcons();
+        }
+
+        function addNewProposalSection() {
+            const num = appState.sections.length + 1;
+            const newSec = {
+                id: `sec-${Date.now()}`,
+                isOpen: true,
+                buttonTitle: `PROPOSAL SECTION 0${num} // VISUAL & MOTION CONCEPTS`,
+                badgeLabel: `PROPOSAL // ${appState.header.updatedDate.replace('UPDATED:', '').trim()} VISUAL CONCEPT`,
+                subHeading: `VISUAL CONCEPT PROPOSAL // SECTION 0${num}`,
+                specLine: 'SPEC: 9:16 VERTICAL FORMAT // 3 COLUMNS ON DESKTOP',
+                gridCols: 3,
+                showSafeZoneBtn: true,
+                assets: [
+                    {
+                        id: `asset-${Date.now()}-1`,
+                        title: 'VISUAL // 01 (9:16)',
+                        dateTag: '2026.11.12',
+                        url: 'https://res.cloudinary.com/qddgnnyv/image/upload/v1793178388/Rose_01_1028.jpg',
+                        aspect: 'aspect-9-16',
+                        caption: 'Click text directly to edit description or click Edit button to replace URL'
+                    }
+                ]
+            };
+            appState.sections.push(newSec);
+            saveStateToLocal(false);
+            renderEntireApp();
+            populateTargetSectionDropdown();
+            showToast('已新增提案區塊');
+        }
+
+        function moveSectionOrder(index, delta) {
+            const target = index + delta;
+            if (target < 0 || target >= appState.sections.length) return;
+            const [moved] = appState.sections.splice(index, 1);
+            appState.sections.splice(target, 0, moved);
+            saveStateToLocal(false);
+            renderEntireApp();
+        }
+
+        function deleteProposalSection(secId) {
+            if (appState.sections.length <= 1) {
+                showToast('至少需保留一個提案區塊');
+                return;
+            }
+            appState.sections = appState.sections.filter(s => s.id !== secId);
+            saveStateToLocal(false);
+            renderEntireApp();
+            populateTargetSectionDropdown();
+            showToast('已移除提案區塊');
+        }
+
+        function addBlankAssetToSection(secId) {
+            const sec = appState.sections.find(s => s.id === secId);
+            if (!sec) return;
+            const idx = sec.assets.length + 1;
+            const newAsset = {
+                id: `asset-${Date.now()}-${idx}`,
+                title: `VISUAL // ${String(idx).padStart(2, '0')} (9:16)`,
+                dateTag: '2026.11.12',
+                url: 'https://res.cloudinary.com/qddgnnyv/image/upload/v1793178388/Rose_01_1028.jpg',
+                aspect: 'aspect-9-16',
+                caption: 'New visual concept description'
+            };
+            sec.assets.push(newAsset);
+            saveStateToLocal(false);
+            renderSections();
+            lucide.createIcons();
+            openAssetEditModal(secId, newAsset.id);
+        }
+
+        function updateAssetField(secId, assetId, field, val) {
+            const sec = appState.sections.find(s => s.id === secId);
+            if (!sec) return;
+            const asset = sec.assets.find(a => a.id === assetId);
+            if (!asset) return;
+            asset[field] = val.trim();
+            saveStateToLocal(false);
+        }
+
+        function moveAssetInSection(secId, index, delta) {
+            const sec = appState.sections.find(s => s.id === secId);
+            if (!sec) return;
+            const target = index + delta;
+            if (target < 0 || target >= sec.assets.length) return;
+            const [moved] = sec.assets.splice(index, 1);
+            sec.assets.splice(target, 0, moved);
+            saveStateToLocal(false);
+            renderSections();
+            lucide.createIcons();
+        }
+
+        function deleteAssetFromSection(secId, assetId) {
+            const sec = appState.sections.find(s => s.id === secId);
+            if (!sec) return;
+            sec.assets = sec.assets.filter(a => a.id !== assetId);
+            saveStateToLocal(false);
+            renderSections();
+            lucide.createIcons();
+            showToast('已刪除素材卡片');
+        }
+
+        // Single Asset Modal
+        function openAssetEditModal(secId, assetId) {
+            const sec = appState.sections.find(s => s.id === secId);
+            const asset = sec?.assets.find(a => a.id === assetId);
+            if (!asset) return;
+
+            editingModalContext = { sectionId: secId, assetId };
+            document.getElementById('modal-asset-title').value = asset.title || '';
+            document.getElementById('modal-asset-url').value = asset.url || '';
+            document.getElementById('modal-asset-aspect').value = asset.aspect || 'aspect-9-16';
+            document.getElementById('modal-asset-date').value = asset.dateTag || '';
+            document.getElementById('modal-asset-caption').value = asset.caption || '';
+
+            document.getElementById('asset-edit-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeAssetEditModal() {
+            document.getElementById('asset-edit-modal').classList.add('hidden');
+        }
+
+        function saveAssetModalChanges() {
+            const { sectionId, assetId } = editingModalContext;
+            const sec = appState.sections.find(s => s.id === sectionId);
+            const asset = sec?.assets.find(a => a.id === assetId);
+            if (!asset) return;
+
+            asset.title = document.getElementById('modal-asset-title').value.trim();
+            asset.url = document.getElementById('modal-asset-url').value.trim();
+            asset.aspect = document.getElementById('modal-asset-aspect').value;
+            asset.dateTag = document.getElementById('modal-asset-date').value.trim();
+            asset.caption = document.getElementById('modal-asset-caption').value.trim();
+
+            saveStateToLocal(false);
+            closeAssetEditModal();
+            renderSections();
+            lucide.createIcons();
+            showToast('已更新素材內容與預覽');
+        }
+
+        // ---------------------------------------------------------------------
+        // 7. META SAFE ZONE & CLIENT PREVIEW MODE
+        // ---------------------------------------------------------------------
+        function toggleSafeZoneFeatureEnabled() {
+            const nextState = appState.safeZoneEnabled === false ? true : false;
+            appState.safeZoneEnabled = nextState;
+            if (!nextState) {
+                document.body.classList.remove('show-meta-safe-zone');
+            }
+            saveStateToLocal(false);
+            syncSafeZoneFeatureUI();
+            renderSections();
+            lucide.createIcons();
+            showToast(nextState ? '已啟用 Meta 9:16 Safe Zone 功能' : '已取消 Meta 9:16 Safe Zone 功能（匯出時亦不顯示）');
+        }
+
+        function syncSafeZoneFeatureUI() {
+            const enabled = appState.safeZoneEnabled !== false;
+            const btn = document.getElementById('btn-toggle-safezone-feature');
+            const overlayRow = document.getElementById('safezone-overlay-row');
+            if (btn) {
+                btn.textContent = enabled ? '已啟用 (點擊取消)' : '已取消 (點擊啟用)';
+                btn.className = enabled
+                    ? 'px-2.5 py-1 text-xs code-font font-bold bg-white text-black border border-white transition-colors'
+                    : 'px-2.5 py-1 text-xs code-font font-bold bg-zinc-900 text-zinc-400 border border-zinc-700 hover:text-white transition-colors';
+            }
+            if (overlayRow) {
+                overlayRow.classList.toggle('hidden', !enabled);
+            }
+        }
+
+        function toggleMetaSafeZone() {
+            if (appState.safeZoneEnabled === false) return;
+            document.body.classList.toggle('show-meta-safe-zone');
+            syncSafeZoneButtonStyles();
+        }
+
+        function syncSafeZoneButtonStyles() {
+            const isShown = document.body.classList.contains('show-meta-safe-zone');
+            document.querySelectorAll('.safe-zone-toggle-btn').forEach(btn => {
+                const icon = btn.querySelector('.safe-zone-icon');
+                if (isShown) {
+                    btn.classList.remove('bg-gray-100', 'text-black');
+                    btn.classList.add('bg-black', 'text-white');
+                    if (icon) icon.className = 'safe-zone-icon inline-block w-2.5 h-2.5 bg-black border border-white';
+                } else {
+                    btn.classList.remove('bg-black', 'text-white');
+                    btn.classList.add('bg-gray-100', 'text-black');
+                    if (icon) icon.className = 'safe-zone-icon inline-block w-2.5 h-2.5 bg-white border border-black';
+                }
+            });
+        }
+
+        function toggleClientPreviewMode() {
+            document.body.classList.toggle('client-preview-mode');
+            const isClientMode = document.body.classList.contains('client-preview-mode');
+            const btnText = document.getElementById('client-preview-btn-text');
+            const modeLabel = document.getElementById('mode-indicator');
+            const btn = document.getElementById('btn-toggle-client-preview');
+
+            if (isClientMode) {
+                closeDrawer();
+                btnText.textContent = '返回編輯模式';
+                btn.classList.remove('bg-zinc-900', 'text-zinc-200');
+                btn.classList.add('bg-white', 'text-black', 'border-white');
+                if (modeLabel) modeLabel.textContent = 'MODE: 客戶提案展示預覽（含 Camera Cursor 與版權防下載保護）';
+                document.querySelectorAll('[contenteditable]').forEach(el => el.setAttribute('contenteditable', 'false'));
+                showToast('已切換至客戶預覽模式');
+            } else {
+                btnText.textContent = '客戶預覽模式';
+                btn.classList.add('bg-zinc-900', 'text-zinc-200');
+                btn.classList.remove('bg-white', 'text-black', 'border-white');
+                if (modeLabel) modeLabel.textContent = 'MODE: 直接點擊頁面文字或右側抽屜微調';
+                renderHeader();
+                renderSections();
+                lucide.createIcons();
+                showToast('已返回工作室編輯模式');
+            }
+        }
+
+        // Camera Focus Cursor Logic
+        const CameraCursor = {
+            cursorEl: null,
+            mouseX: 0,
+            mouseY: 0,
+            currentX: 0,
+            currentY: 0,
+            initialized: false,
+            init() {
+                this.cursorEl = document.getElementById('camera-cursor');
+                if (!this.cursorEl) return;
+                window.addEventListener('mousemove', (e) => {
+                    this.mouseX = e.clientX;
+                    this.mouseY = e.clientY;
+                    if (!this.initialized) {
+                        this.currentX = e.clientX;
+                        this.currentY = e.clientY;
+                        this.initialized = true;
+                        document.body.classList.add('custom-cursor-active');
+                        this.cursorEl.classList.add('active');
+                    }
+                }, { passive: true });
+
+                document.addEventListener('mouseover', (e) => {
+                    if (e.target.closest('.project-card')) this.cursorEl.classList.add('hovering-card');
+                    if (e.target.closest('button, a')) this.cursorEl.classList.add('hovering-btn');
+                });
+                document.addEventListener('mouseout', (e) => {
+                    if (!e.relatedTarget || !e.relatedTarget.closest('.project-card')) this.cursorEl.classList.remove('hovering-card');
+                    if (!e.relatedTarget || !e.relatedTarget.closest('button, a')) this.cursorEl.classList.remove('hovering-btn');
+                });
+
+                const loop = () => {
+                    if (this.initialized && this.cursorEl) {
+                        this.currentX += (this.mouseX - this.currentX) * 0.3;
+                        this.currentY += (this.mouseY - this.currentY) * 0.3;
+                        this.cursorEl.style.transform = `translate3d(${this.currentX}px, ${this.currentY}px, 0) translate(-50%, -50%)`;
+                    }
+                    requestAnimationFrame(loop);
+                };
+                loop();
+            }
+        };
+
+        // ---------------------------------------------------------------------
+        // 8. EXPORT CLEAN STANDALONE CLIENT HTML FILE
+        // ---------------------------------------------------------------------
+        function exportCleanStandaloneHtml() {
+            const h = appState.header;
+            const accent = appState.themeAccent || '#f4f4f5';
+            const safeZoneEnabled = appState.safeZoneEnabled !== false;
+            const marqueeSafe = escapeHtml(appState.marqueeText);
+
+            const featuresHtml = h.keyFeatures
+                .map(f => `<li>${escapeHtml(f)}</li>`)
+                .join('\n                            ');
+
+            const tagsHtml = h.tags
+                .map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`)
+                .join('\n                    ');
+
+            const sectionsHtml = appState.sections.map((sec, idx) => {
+                const gridClass = sec.gridCols === 1
+                    ? 'grid-cols-1 max-w-md mx-auto'
+                    : sec.gridCols === 2
+                        ? 'grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto'
+                        : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
+
+                const cardsHtml = sec.assets.map(asset => {
+                    const isVideo = isVideoUrl(asset.url);
+                    const safeZoneOverlay = safeZoneEnabled ? '<div class="meta-safe-zone-916"></div>' : '';
+                    const mediaHtml = isVideo
+                        ? `
+                        <div class="project-image-container ${asset.aspect} w-full rounded-sm overflow-hidden relative bg-black">
+                            ${safeZoneOverlay}
+                            <video controls controlsList="nodownload" playsinline preload="metadata" class="w-full h-full object-cover">
+                                <source src="${escapeHtml(asset.url)}" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>`
+                        : `
+                        <div class="project-image-container ${asset.aspect} w-full rounded-sm overflow-hidden relative">
+                            <div class="asset-protection-layer"></div>
+                            ${safeZoneOverlay}
+                            <img src="${escapeHtml(asset.url)}"
+                                 alt="${escapeHtml(asset.title)}"
+                                 loading="lazy" decoding="async"
+                                 class="project-asset h-full w-full !object-cover">
+                        </div>`;
+
+                    return `
+                    <div class="project-card reveal flex flex-col gap-3 w-full">
+                        <div class="flex items-center justify-between mono-text text-xs font-bold">
+                            <span>${escapeHtml(asset.title)}</span>
+                            <span class="text-gray-400">${escapeHtml(asset.dateTag || '')}</span>
+                        </div>
+                        ${mediaHtml}
+                        <div class="mono-text text-xs uppercase text-gray-600 pt-1 leading-relaxed">
+                            ${escapeHtml(asset.caption)}
+                        </div>
+                    </div>`;
+                }).join('\n');
+
+                const safeZoneButtonHtml = safeZoneEnabled ? `
+                    <button type="button" onclick="toggleMetaSafeZone()" class="safe-zone-btn inline-flex items-center gap-2 px-3 py-1.5 text-xs font-mono font-bold tracking-wider text-black bg-gray-100 hover:bg-black hover:text-white border border-black transition-all shadow-[2px_2px_0px_0px_#000000]">
+                        <span class="safe-zone-icon inline-block w-2.5 h-2.5 border border-black bg-white"></span>
+                        <span>TOGGLE META 9:16 SAFE ZONE</span>
+                    </button>` : '';
+
+                return `
+    <section class="mb-8 max-w-7xl mx-auto pb-2">
+        <div class="mb-1 w-full">
+            <button type="button" onclick="toggleSectionByIndex(${idx})" class="group relative inline-flex items-center justify-between px-3 md:px-5 py-2.5 text-xs md:text-sm font-extrabold uppercase tracking-widest text-black bg-white hover:bg-[${accent}] border border-black transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 shadow-[4px_4px_0px_0px_#000000] w-full overflow-hidden">
+                <span class="flex items-center gap-2 md:gap-3 truncate pr-1">
+                    <span id="sec-icon-${idx}" class="inline-block transform transition-transform duration-300 font-mono text-base font-black ${sec.isOpen ? 'rotate-[0deg]' : 'rotate-[-90deg]'} shrink-0">${sec.isOpen ? '[-]' : '[+]'}</span>
+                    <span class="truncate">${escapeHtml(sec.buttonTitle)}</span>
+                </span>
+            </button>
+        </div>
+
+        <div id="sec-wrap-${idx}" class="transition-all duration-500 ease-in-out overflow-hidden ${sec.isOpen ? 'opacity-100 mb-2' : 'max-h-0 opacity-0 mb-0'}" style="${sec.isOpen ? 'max-height: 24000px;' : 'max-height: 0px;'}">
+            <div class="border border-black border-t-0 p-4 md:p-8 bg-white -mt-px shadow-[4px_4px_0px_0px_#000000]">
+                <div class="section-label mb-2 text-xs font-bold tracking-widest text-black uppercase">${escapeHtml(sec.badgeLabel)}</div>
+                <div class="mono-text text-xs font-bold tracking-widest text-black uppercase mb-6 flex flex-col md:flex-row justify-between items-start md:items-center w-full pb-3 gap-3 border-b border-gray-200">
+                    <div class="flex flex-col gap-1">
+                        <span>${escapeHtml(sec.subHeading)}</span>
+                        <span class="text-gray-500 font-normal">${escapeHtml(sec.specLine)}</span>
+                    </div>
+                    ${safeZoneButtonHtml}
+                </div>
+
+                <div class="grid ${gridClass} gap-6 md:gap-8 w-full items-start">
+                    ${cardsHtml}
+                </div>
+            </div>
+        </div>
+    </section>`;
+            }).join('\n');
+
+            const cleanHtml = `<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${escapeHtml(h.mainTitle)}</title>
+    <meta name="robots" content="noindex, nofollow">
+    <script src="https://cdn.tailwindcss.com"><\/script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600&family=Montserrat:wght@300;400;500;700;800;900&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-color: #ffffff; --text-color: #000000; --transition-smooth: all 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        *, *::before, *::after { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
+        @media (pointer: fine) {
+            body.custom-cursor-active, body.custom-cursor-active a, body.custom-cursor-active button, body.custom-cursor-active .project-card, body.custom-cursor-active .asset-protection-layer { cursor: none !important; }
+        }
+        body { font-family: 'Montserrat', 'Noto Sans TC', sans-serif; background-color: var(--bg-color); color: var(--text-color); overflow-x: hidden; margin: 0; padding: 3rem 1.25rem 6rem 1.25rem; }
+        @media (min-width: 640px) { body { padding: 3.5rem 2.5rem 8rem 2.5rem; } }
+        @media (min-width: 768px) { body { padding: 4rem 4rem 14rem 4rem; } }
+        @media (min-width: 1024px) { body { padding: 4.5rem 6rem 18rem 6rem; } }
+        .mono-text { font-family: 'Barlow', 'Noto Sans TC', sans-serif; }
+        .sticky-marquee-banner { position: fixed; top: 0; left: 0; width: 100%; height: 28px; z-index: 9999; background-color: #ffffff; border-bottom: 1.5px solid #000000; display: flex; align-items: center; overflow: hidden; }
+        .marquee-badge { height: 100%; padding: 0 10px; background-color: #000000; color: #ffffff; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; z-index: 2; border-right: 1.5px solid #000000; }
+        .marquee-track { display: flex; width: 100%; overflow: hidden; white-space: nowrap; }
+        .marquee-content { display: flex; align-items: center; animation: marquee 35s linear infinite; will-change: transform; }
+        @keyframes marquee { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
+        #camera-cursor { position: fixed; top: 0; left: 0; width: 32px; height: 32px; pointer-events: none; z-index: 10000; transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), height 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease; display: none; opacity: 0; }
+        @media (pointer: fine) { #camera-cursor.active { display: block; opacity: 1; } }
+        .cursor-box { position: absolute; inset: 0; border: 1.5px solid #000; transition: all 0.25s ease; }
+        .cursor-dot { position: absolute; top: 50%; left: 50%; width: 4px; height: 4px; background: #000; border-radius: 50%; transform: translate(-50%, -50%); }
+        #camera-cursor.hovering-card { width: 44px; height: 44px; }
+        #camera-cursor.hovering-btn { width: 26px; height: 26px; }
+        #camera-cursor.hovering-btn .cursor-box { border-radius: 50%; }
+        .content-container { width: 100%; max-width: 100%; margin: 0 auto; position: relative; }
+        .masthead-border { padding: 0.5rem 0; margin: 1rem 0; }
+        @media (min-width: 768px) { .masthead-border { padding: 1.5rem 0; margin: 1.5rem 0; } }
+        .security-badge { display: inline-flex; align-items: center; gap: 6px; background: #000; color: #fff; padding: 4px 10px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+        .security-badge::before { content: ""; display: inline-block; width: 6px; height: 6px; background-color: #ffffff; border-radius: 50%; }
+        .project-card { position: relative; display: block; background-color: transparent; transition: var(--transition-smooth); }
+        .project-image-container { width: 100%; display: flex; justify-content: center; align-items: center; overflow: hidden; position: relative; background-color: #f3f4f6; }
+        .project-asset { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); -webkit-user-drag: none; }
+        .project-card:hover .project-asset { transform: scale(1.01); }
+        .asset-protection-layer { position: absolute; inset: 0; z-index: 10; background: transparent; }
+        .project-image-container.aspect-4-5 { aspect-ratio: 4 / 5; }
+        .project-image-container.aspect-9-16 { aspect-ratio: 9 / 16; }
+        .project-image-container.aspect-16-9 { aspect-ratio: 16 / 9; }
+        .project-image-container.aspect-1-1 { aspect-ratio: 1 / 1; }
+        .meta-safe-zone-916 { position: absolute; top: 14.5%; bottom: 20%; left: 4%; right: 4%; border: 2px dashed #ffffff; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35); pointer-events: none; z-index: 20; opacity: 0; transition: opacity 0.3s ease; }
+        body.show-meta-safe-zone .meta-safe-zone-916 { opacity: 1; }
+        #security-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: #000; color: #fff; padding: 14px 28px; font-family: 'Barlow', sans-serif; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: 1px solid #333; z-index: 9999; opacity: 0; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none; display: flex; align-items: center; gap: 12px; }
+        #security-toast.active { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .tag-pill { display: inline-block; background: transparent; border: 1px solid #000000; color: #000000; padding: 3px 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+<div class="sticky-marquee-banner">
+    <div class="marquee-badge">X</div>
+    <div class="marquee-track">
+        <div class="marquee-content mono-text text-[11px] font-bold tracking-wider text-black uppercase">
+            <span class="px-6">${marqueeSafe}</span>
+            <span class="px-6">${marqueeSafe}</span>
+            <span class="px-6">${marqueeSafe}</span>
+            <span class="px-6">${marqueeSafe}</span>
+        </div>
+    </div>
+</div>
+<div id="camera-cursor"><div class="cursor-box"></div><div class="cursor-dot"></div></div>
+<div class="content-container">
+    <header id="main-header" class="mb-12 md:mb-20">
+        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end mb-6 mono-text text-xs md:text-sm font-bold tracking-widest uppercase gap-2 sm:gap-4">
+            <div>${escapeHtml(h.proposalNo)}</div>
+            <div>${escapeHtml(h.client)}</div>
+            <div>${escapeHtml(h.updatedDate)}</div>
+        </div>
+        <div class="masthead-border">
+            <div class="flex flex-col text-left">
+                <div class="text-xs md:text-sm font-bold tracking-widest text-black uppercase mb-2">${escapeHtml(h.subHeader)}</div>
+                <h1 class="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-[900] tracking-[-0.03em] uppercase leading-tight text-left py-1 text-black">${escapeHtml(h.mainTitle)}</h1>
+            </div>
+        </div>
+        <div class="mb-1 w-full">
+            <button type="button" onclick="toggleHeaderSpecs()" class="group relative inline-flex items-center justify-between px-3 md:px-5 py-2.5 text-xs md:text-sm font-extrabold uppercase tracking-widest text-black bg-white hover:bg-[${accent}] border border-black transition-all duration-200 shadow-[4px_4px_0px_0px_#000000] w-full overflow-hidden">
+                <span class="flex items-center gap-2 md:gap-3 truncate pr-1">
+                    <span id="header-specs-toggle-icon" class="inline-block transform transition-transform duration-300 font-mono text-base font-black rotate-[0deg] shrink-0">[-]</span>
+                    <span class="truncate">PROJECT SPECIFICATIONS &amp; TIMELINE // DETAILS</span>
+                </span>
+            </button>
+        </div>
+        <div id="header-specs-wrapper" class="transition-all duration-500 ease-in-out overflow-hidden opacity-100 mb-2" style="max-height: 4000px;">
+            <div class="border border-black border-t-0 p-4 md:p-6 bg-[${accent}] -mt-px shadow-[4px_4px_0px_0px_#000000]">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 py-2 my-2 text-xs mono-text uppercase">
+                    <div>
+                        <div class="font-extrabold text-black mb-2 pb-1">// VIDEO SPECIFICATIONS</div>
+                        <div class="text-black font-bold mb-1">DURATION: <span class="font-normal">${escapeHtml(h.duration)}</span></div>
+                        <div class="text-black font-bold mb-1">FORMAT: <span class="font-normal">${escapeHtml(h.format)}</span></div>
+                        <div class="text-black font-bold">PLATFORMS: <span class="font-normal">${escapeHtml(h.platforms)}</span></div>
+                    </div>
+                    <div>
+                        <div class="font-extrabold text-black mb-2 pb-1">// PRODUCTION TIMELINE</div>
+                        <div class="text-black font-bold mb-1">PROPOSAL: <span class="font-normal">${escapeHtml(h.proposalDate)}</span></div>
+                        <div class="text-black font-bold">FINAL DELIVERY: <span class="font-normal">${escapeHtml(h.deliveryDate)}</span></div>
+                    </div>
+                    <div class="md:col-span-2">
+                        <div class="font-extrabold text-black mb-2 pb-1">// CORE MESSAGING &amp; KEY FEATURES</div>
+                        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-black font-medium leading-relaxed list-inside list-disc">
+                            ${featuresHtml}
+                        </ul>
+                    </div>
+                </div>
+                <div class="mt-4 flex flex-wrap gap-2 text-xs font-mono">
+                    ${tagsHtml}
+                </div>
+                <div class="mt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center mono-text text-xs md:text-sm font-medium tracking-wider uppercase gap-4 sm:gap-6">
+                    <span class="security-badge">${escapeHtml(h.confidentialBadge)}</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    ${sectionsHtml}
+    <footer class="w-full pt-12 md:pt-20 pb-8 md:pb-10 flex flex-col justify-end items-end text-xs text-black font-bold tracking-[0.15em] uppercase gap-2 text-right">
+        <div class="mono-text text-xs flex items-center justify-end gap-2">
+            <span class="text-gray-500 font-normal">OFFICIAL WEBSITE:</span>
+            <a href="https://xiaostudio.xyz" target="_blank" rel="noopener noreferrer" class="underline hover:text-gray-500 transition-colors tracking-widest font-extrabold text-black">XIAOSTUDIO.XYZ ↗</a>
+        </div>
+        <div class="mono-text text-gray-500">CONFIDENTIAL PROPOSAL // FOR CLIENT REVIEW ONLY</div>
+        <div>&copy; XIAOSTUDIO. ALL RIGHTS RESERVED.</div>
+    </footer>
+</div>
+<div id="security-toast"><span id="toast-message">PROTECTED // PROPOSAL CONTENT DOWNLOAD DISABLED</span></div>
+<script>
+    function toggleMetaSafeZone() {
+        document.body.classList.toggle('show-meta-safe-zone');
+        const isShown = document.body.classList.contains('show-meta-safe-zone');
+        document.querySelectorAll('.safe-zone-btn').forEach(btn => {
+            const icon = btn.querySelector('.safe-zone-icon');
+            btn.classList.toggle('bg-black', isShown);
+            btn.classList.toggle('text-white', isShown);
+            btn.classList.toggle('bg-gray-100', !isShown);
+            btn.classList.toggle('text-black', !isShown);
+            if (icon) icon.className = isShown ? 'safe-zone-icon inline-block w-2.5 h-2.5 bg-black border border-white' : 'safe-zone-icon inline-block w-2.5 h-2.5 bg-white border border-black';
+        });
+    }
+    function toggleHeaderSpecs() {
+        const w = document.getElementById('header-specs-wrapper');
+        const i = document.getElementById('header-specs-toggle-icon');
+        const closed = w.style.maxHeight === '0px';
+        w.style.maxHeight = closed ? '4000px' : '0px';
+        w.style.opacity = closed ? '1' : '0';
+        i.innerText = closed ? '[-]' : '[+]';
+        i.style.transform = closed ? 'rotate(0deg)' : 'rotate(-90deg)';
+    }
+    function toggleSectionByIndex(idx) {
+        const w = document.getElementById('sec-wrap-' + idx);
+        const i = document.getElementById('sec-icon-' + idx);
+        const closed = w.style.maxHeight === '0px';
+        w.style.maxHeight = closed ? '24000px' : '0px';
+        w.style.opacity = closed ? '1' : '0';
+        i.innerText = closed ? '[-]' : '[+]';
+        i.style.transform = closed ? 'rotate(0deg)' : 'rotate(-90deg)';
+    }
+    const CameraCursor = {
+        cursorEl: null, mouseX: 0, mouseY: 0, currentX: 0, currentY: 0, initialized: false,
+        init() {
+            this.cursorEl = document.getElementById('camera-cursor');
+            if (!this.cursorEl) return;
+            window.addEventListener('mousemove', (e) => {
+                this.mouseX = e.clientX; this.mouseY = e.clientY;
+                if (!this.initialized) { this.currentX = e.clientX; this.currentY = e.clientY; this.initialized = true; document.body.classList.add('custom-cursor-active'); this.cursorEl.classList.add('active'); }
+            }, { passive: true });
+            document.addEventListener('mouseover', (e) => { if (e.target.closest('.project-card')) this.cursorEl.classList.add('hovering-card'); if (e.target.closest('button, a')) this.cursorEl.classList.add('hovering-btn'); });
+            document.addEventListener('mouseout', (e) => { if (!e.relatedTarget || !e.relatedTarget.closest('.project-card')) this.cursorEl.classList.remove('hovering-card'); if (!e.relatedTarget || !e.relatedTarget.closest('button, a')) this.cursorEl.classList.remove('hovering-btn'); });
+            const loop = () => { if (this.initialized) { this.currentX += (this.mouseX - this.currentX) * 0.3; this.currentY += (this.mouseY - this.currentY) * 0.3; this.cursorEl.style.transform = 'translate3d(' + this.currentX + 'px, ' + this.currentY + 'px, 0) translate(-50%, -50%)'; } requestAnimationFrame(loop); };
+            loop();
+        }
+    };
+    document.addEventListener('contextmenu', e => { e.preventDefault(); const t = document.getElementById('security-toast'); if (t) { t.classList.add('active'); setTimeout(() => t.classList.remove('active'), 2200); } });
+    document.addEventListener('DOMContentLoaded', () => CameraCursor.init());
+<\/script>
+</body>
+</html>`;
+
+            const blob = new Blob([cleanHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const filename = `XIAOSTUDIO_Proposal_${(h.proposalNo || 'Export').replace(/[^a-zA-Z0-9_-]/g, '_')}.html`;
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast(`已匯出獨立提案網頁：${filename}`);
+        }
+
+        // Initialize App on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            renderEntireApp();
+            syncSafeZoneFeatureUI();
+            CameraCursor.init();
+            document.getElementById('marquee-text-input').value = appState.marqueeText;
+            updateSequenceHintPreview();
+        });
+    </script>
+</body>
+</html>
