@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>anti-sensitive essential shampoo proposal</title>
+    <meta name="robots" content="noindex, nofollow">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600&family=Montserrat:wght@300;400;500;700;800;900&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-color: #ffffff; --text-color: #000000; --transition-smooth: all 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        *, *::before, *::after { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
+        @media (pointer: fine) {
+            body.custom-cursor-active, body.custom-cursor-active a, body.custom-cursor-active button, body.custom-cursor-active .project-card, body.custom-cursor-active .asset-protection-layer { cursor: none !important; }
+        }
+        body { font-family: 'Montserrat', 'Noto Sans TC', sans-serif; background-color: var(--bg-color); color: var(--text-color); overflow-x: hidden; margin: 0; padding: 3rem 1.25rem 6rem 1.25rem; }
+        @media (min-width: 640px) { body { padding: 3.5rem 2.5rem 8rem 2.5rem; } }
+        @media (min-width: 768px) { body { padding: 4rem 4rem 14rem 4rem; } }
+        @media (min-width: 1024px) { body { padding: 4.5rem 6rem 18rem 6rem; } }
+        .mono-text { font-family: 'Barlow', 'Noto Sans TC', sans-serif; }
+        .sticky-marquee-banner { position: fixed; top: 0; left: 0; width: 100%; height: 28px; z-index: 9999; background-color: #ffffff; border-bottom: 1.5px solid #000000; display: flex; align-items: center; overflow: hidden; }
+        .marquee-badge { height: 100%; padding: 0 10px; background-color: #000000; color: #ffffff; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; z-index: 2; border-right: 1.5px solid #000000; }
+        .marquee-track { display: flex; width: 100%; overflow: hidden; white-space: nowrap; }
+        .marquee-content { display: flex; align-items: center; animation: marquee 35s linear infinite; will-change: transform; }
+        @keyframes marquee { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
+        #camera-cursor { position: fixed; top: 0; left: 0; width: 32px; height: 32px; pointer-events: none; z-index: 10000; transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), height 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease; display: none; opacity: 0; }
+        @media (pointer: fine) { #camera-cursor.active { display: block; opacity: 1; } }
+        .cursor-box { position: absolute; inset: 0; border: 1.5px solid #000; transition: all 0.25s ease; }
+        .cursor-dot { position: absolute; top: 50%; left: 50%; width: 4px; height: 4px; background: #000; border-radius: 50%; transform: translate(-50%, -50%); }
+        #camera-cursor.hovering-card { width: 44px; height: 44px; }
+        #camera-cursor.hovering-btn { width: 26px; height: 26px; }
+        #camera-cursor.hovering-btn .cursor-box { border-radius: 50%; }
+        .content-container { width: 100%; max-width: 100%; margin: 0 auto; position: relative; }
+        .masthead-border { padding: 0.5rem 0; margin: 1rem 0; }
+        @media (min-width: 768px) { .masthead-border { padding: 1.5rem 0; margin: 1.5rem 0; } }
+        .security-badge { display: inline-flex; align-items: center; gap: 6px; background: #000; color: #fff; padding: 4px 10px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+        .security-badge::before { content: ""; display: inline-block; width: 6px; height: 6px; background-color: #ffffff; border-radius: 50%; }
+        .project-card { position: relative; display: block; background-color: transparent; transition: var(--transition-smooth); }
+        .project-image-container { width: 100%; display: flex; justify-content: center; align-items: center; overflow: hidden; position: relative; background-color: #f3f4f6; }
+        .project-asset { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); -webkit-user-drag: none; }
+        .project-card:hover .project-asset { transform: scale(1.01); }
+        .asset-protection-layer { position: absolute; inset: 0; z-index: 10; background: transparent; }
+        .project-image-container.aspect-4-5 { aspect-ratio: 4 / 5; }
+        .project-image-container.aspect-9-16 { aspect-ratio: 9 / 16; }
+        .project-image-container.aspect-16-9 { aspect-ratio: 16 / 9; }
+        .project-image-container.aspect-1-1 { aspect-ratio: 1 / 1; }
+        .meta-safe-zone-916 { position: absolute; top: 14.5%; bottom: 20%; left: 4%; right: 4%; border: 2px dashed #ffffff; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35); pointer-events: none; z-index: 20; opacity: 0; transition: opacity 0.3s ease; }
+        body.show-meta-safe-zone .meta-safe-zone-916 { opacity: 1; }
+        #security-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: #000; color: #fff; padding: 14px 28px; font-family: 'Barlow', sans-serif; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: 1px solid #333; z-index: 9999; opacity: 0; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none; display: flex; align-items: center; gap: 12px; }
+        #security-toast.active { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .tag-pill { display: inline-block; background: transparent; border: 1px solid #000000; color: #000000; padding: 3px 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+<div class="sticky-marquee-banner">
+    <div class="marquee-badge">X</div>
+    <div class="marquee-track">
+        <div class="marquee-content mono-text text-[11px] font-bold tracking-wider text-black uppercase">
+            <span class="px-6">PROPOSAL PRESENTATION ONLY — ALL COPYRIGHTS AND TRADEMARKS BELONG TO THE RESPECTIVE ORIGINAL BRAND OWNERS</span>
+            <span class="px-6">PROPOSAL PRESENTATION ONLY — ALL COPYRIGHTS AND TRADEMARKS BELONG TO THE RESPECTIVE ORIGINAL BRAND OWNERS</span>
+            <span class="px-6">PROPOSAL PRESENTATION ONLY — ALL COPYRIGHTS AND TRADEMARKS BELONG TO THE RESPECTIVE ORIGINAL BRAND OWNERS</span>
+            <span class="px-6">PROPOSAL PRESENTATION ONLY — ALL COPYRIGHTS AND TRADEMARKS BELONG TO THE RESPECTIVE ORIGINAL BRAND OWNERS</span>
+        </div>
+    </div>
+</div>
+<div id="camera-cursor"><div class="cursor-box"></div><div class="cursor-dot"></div></div>
+<div class="content-container">
+    <header id="main-header" class="mb-12 md:mb-20">
+        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end mb-6 mono-text text-xs md:text-sm font-bold tracking-widest uppercase gap-2 sm:gap-4">
+            <div>PROPOSAL NO. // 2026-sensitive-1214</div>
+            <div>CLIENT: AROMASE</div>
+            <div>UPDATED: 2026.12.14</div>
+        </div>
+        <div class="masthead-border">
+            <div class="flex flex-col text-left">
+                <div class="text-xs md:text-sm font-bold tracking-widest text-black uppercase mb-2">VIDEO &amp; GRAPHIC PRODUCTION PROPOSAL</div>
+                <h1 class="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-[900] tracking-[-0.03em] uppercase leading-tight text-left py-1 text-black">anti-sensitive essential shampoo proposal</h1>
+            </div>
+        </div>
+        <div class="mb-1 w-full">
+            <button type="button" onclick="toggleHeaderSpecs()" class="group relative inline-flex items-center justify-between px-3 md:px-5 py-2.5 text-xs md:text-sm font-extrabold uppercase tracking-widest text-black bg-white hover:bg-[#ffb685] border border-black transition-all duration-200 shadow-[4px_4px_0px_0px_#000000] w-full overflow-hidden">
+                <span class="flex items-center gap-2 md:gap-3 truncate pr-1">
+                    <span id="header-specs-toggle-icon" class="inline-block transform transition-transform duration-300 font-mono text-base font-black rotate-[0deg] shrink-0">[-]</span>
+                    <span class="truncate">PROJECT SPECIFICATIONS &amp; TIMELINE // DETAILS</span>
+                </span>
+            </button>
+        </div>
+        <div id="header-specs-wrapper" class="transition-all duration-500 ease-in-out overflow-hidden opacity-100 mb-2" style="max-height: 4000px;">
+            <div class="border border-black border-t-0 p-4 md:p-6 bg-[#ffb685] -mt-px shadow-[4px_4px_0px_0px_#000000]">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 py-2 my-2 text-xs mono-text uppercase">
+                    <div>
+                        <div class="font-extrabold text-black mb-2 pb-1">// VIDEO SPECIFICATIONS</div>
+                        <div class="text-black font-bold mb-1">DURATION: <span class="font-normal">20 SECONDS</span></div>
+                        <div class="text-black font-bold mb-1">FORMAT: <span class="font-normal">4:5 / 9:16</span></div>
+                        <div class="text-black font-bold">PLATFORMS: <span class="font-normal">META / GOOGLE / YOUTUBE</span></div>
+                    </div>
+                    <div>
+                        <div class="font-extrabold text-black mb-2 pb-1">// PRODUCTION TIMELINE</div>
+                        <div class="text-black font-bold mb-1">PROPOSAL: <span class="font-normal">dec 14</span></div>
+                        <div class="text-black font-bold">FINAL DELIVERY: <span class="font-normal">dec 28</span></div>
+                    </div>
+                    <div class="md:col-span-2">
+                        <div class="font-extrabold text-black mb-2 pb-1">// CORE MESSAGING &amp; KEY FEATURES</div>
+                        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-black font-medium leading-relaxed list-inside list-disc">
+                            <li>NATURAL ROSE ESSENTIAL EXTRACT</li>
+                            <li>DEEP SCALP NOURISHING FORMULA</li>
+                            <li>LONG-LASTING BOTANICAL FRAGRANCE</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="mt-4 flex flex-wrap gap-2 text-xs font-mono">
+                    
+                </div>
+                <div class="mt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center mono-text text-xs md:text-sm font-medium tracking-wider uppercase gap-4 sm:gap-6">
+                    <span class="security-badge">CONFIDENTIAL / HAIR THICKENING ROSE ESSENTIAL SERIES PROPOSAL</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <section class="mb-8 max-w-7xl mx-auto pb-2">
+        <div class="mb-1 w-full">
+            <button type="button" onclick="toggleSectionByIndex(0)" class="group relative inline-flex items-center justify-between px-3 md:px-5 py-2.5 text-xs md:text-sm font-extrabold uppercase tracking-widest text-black bg-white hover:bg-[#ffb685] border border-black transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 shadow-[4px_4px_0px_0px_#000000] w-full overflow-hidden">
+                <span class="flex items-center gap-2 md:gap-3 truncate pr-1">
+                    <span id="sec-icon-0" class="inline-block transform transition-transform duration-300 font-mono text-base font-black rotate-[0deg] shrink-0">[-]</span>
+                    <span class="truncate">NEW VISUAL PROPOSAL // AUTO-SORTED SEQUENCE (10 ASSETS)</span>
+                </span>
+            </button>
+        </div>
+
+        <div id="sec-wrap-0" class="transition-all duration-500 ease-in-out overflow-hidden opacity-100 mb-2" style="max-height: 24000px;">
+            <div class="border border-black border-t-0 p-4 md:p-8 bg-white -mt-px shadow-[4px_4px_0px_0px_#000000]">
+                <div class="section-label mb-2 text-xs font-bold tracking-widest text-black uppercase">NEW PROPOSAL // 2026.11.12 VISUAL CONCEPT</div>
+                <div class="mono-text text-xs font-bold tracking-widest text-black uppercase mb-6 flex flex-col md:flex-row justify-between items-start md:items-center w-full pb-3 gap-3 border-b border-gray-200">
+                    <div class="flex flex-col gap-1">
+                        <span>VISUAL PROPOSAL SEQUENCE // 10 ASSETS</span>
+                        <span class="text-gray-500 font-normal">SPEC: 9:16 FORMAT // 3 COLUMNS ON DESKTOP</span>
+                    </div>
+                    
+                    <button type="button" onclick="toggleMetaSafeZone()" class="safe-zone-btn inline-flex items-center gap-2 px-3 py-1.5 text-xs font-mono font-bold tracking-wider text-black bg-gray-100 hover:bg-black hover:text-white border border-black transition-all shadow-[2px_2px_0px_0px_#000000]">
+                        <span class="safe-zone-icon inline-block w-2.5 h-2.5 border border-black bg-white"></span>
+                        <span>TOGGLE META 9:16 SAFE ZONE</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 w-full items-start">
+                    
+                    <div class="project-card reveal flex flex-col gap-3 w-full">
+                        <div class="flex items-center justify-between mono-text text-xs font-bold">
+                            <span>VISUAL // 01 (9:16)</span>
+                            <span class="text-gray-400">2026.11.12</span>
+                        </div>
+                        
+                        <div class="project-image-container aspect-9-16 w-full rounded-sm overflow-hidden relative">
+                            <div class="asset-protection-layer"></div>
+                            <div class="meta-safe-zone-916"></div>
+                            <img src="https://res.cloudinary.com/qddgnnyv/image/upload/v1797241503/Sensitive_01.jpg"
+                                 alt="VISUAL // 01 (9:16)"
+                                 loading="lazy" decoding="async"
+                                 class="project-asset h-full w-full !object-cover">
+                        </div>
+                        <div class="mono-text text-xs uppercase text-gray-600 pt-1 leading-relaxed">
+                            Visual concept 01 — Sensitive_01.jpg
+                        </div>
+                    </div>
+
+                    <div class="project-card reveal flex flex-col gap-3 w-full">
+                        <div class="flex items-center justify-between mono-text text-xs font-bold">
+                            <span>VISUAL // 02 (9:16)</span>
+                            <span class="text-gray-400">2026.11.12</span>
+                        </div>
+                        
+                        <div class="project-image-container aspect-9-16 w-full rounded-sm overflow-hidden relative">
+                            <div class="asset-protection-layer"></div>
+                            <div class="meta-safe-zone-916"></div>
+                            <img src="https://res.cloudinary.com/qddgnnyv/image/upload/v1797241503/Sensitive_02.jpg"
+                                 alt="VISUAL // 02 (9:16)"
+                                 loading="lazy" decoding="async"
+                                 class="project-asset h-full w-full !object-cover">
+                        </div>
+                        <div class="mono-text text-xs uppercase text-gray-600 pt-1 leading-relaxed">
+                            Visual concept 02 — Sensitive_02.jpg
+                        </div>
+                    </div>
+
+                    <div class="project-card reveal flex flex-col gap-3 w-full">
+                        <div class="flex items-center justify-between mono-text text-xs font-bold">
+                            <span>VISUAL // 03 (9:16)</span>
+                            <span class="text-gray-400">2026.11.12</span>
+                        </div>
+                        
+                        <div class="project-image-container aspect-9-16 w-full rounded-sm overflow-hidden relative">
+                            <div class="asset-protection-layer"></div>
+                            <div class="meta-safe-zone-916"></div>
+                            <img src="https://res.cloudinary.com/qddgnnyv/image/upload/v1797241503/Sensitive_03.jpg"
+                                 alt="VISUAL // 03 (9:16)"
+                                 loading="lazy" decoding="async"
+                                 class="project-asset h-full w-full !object-cover">
+                        </div>
+                        <div class="mono-text text-xs uppercase text-gray-600 pt-1 leading-relaxed">
+                            Visual concept 03 — Sensitive_03.jpg
+                        </div>
+                    </div>
+
+                    <div class="project-card reveal flex flex-col gap-3 w-full">
+                        <div class="flex items-center justify-between mono-text text-xs font-bold">
+                            <span>VISUAL // 04 (9:16)</span>
+                            <span class="text-gray-400">2026.11.12</span>
+                        </div>
+                        
+                        <div class="project-image-container aspect-9-16 w-full rounded-sm overflow-hidden relative">
+                            <div class="asset-protection-layer"></div>
+                            <div class="meta-safe-zone-916"></div>
+                            <img src="https://res.cloudinary.com/qddgnnyv/image/upload/v1797241503/Sensitive_04.jpg"
+                                 alt="VISUAL // 04 (9:16)"
+                                 loading="lazy" decoding="async"
+                                 class="project-asset h-full w-full !object-cover">
+                        </div>
+                        <div class="mono-text text-xs uppercase text-gray-600 pt-1 leading-relaxed">
+                            Visual concept 04 — Sensitive_04.jpg
+                        </div>
+                    </div>
+
+                    <div class="project-card reveal flex flex-col gap-3 w-full">
+                        <div class="flex items-center justify-between mono-text text-xs font-bold">
+                            <span>VISUAL // 05 (9:16)</span>
+                            <span class="text-gray-400">2026.11.12</span>
+                        </div>
+                        
+                        <div class="project-image-container aspect-9-16 w-full rounded-sm overflow-hidden relative">
+                            <div class="asset-protection-layer"></div>
+                            <div class="meta-safe-zone-916"></div>
+                            <img src="https://res.cloudinary.com/qddgnnyv/image/upload/v1797241503/Sensitive_05.jpg"
+                                 alt="VISUAL // 05 (9:16)"
+                                 loading="lazy" decoding="async"
+                                 class="project-asset h-full w-full !object-cover">
+                        </div>
+                        <div class="mono-text text-xs uppercase text-gray-600 pt-1 leading-relaxed">
+                            Visual concept 05 — Sensitive_05.jpg
+                        </div>
+                    </div>
+
+                    <div class="project-card reveal flex flex-col gap-3 w-full">
+                        <div class="flex items-center justify-between mono-text text-xs font-bold">
+                            <span>VISUAL // 06 (9:16)</span>
+                            <span class="text-gray-400">2026.11.12</span>
+                        </div>
+                        
+                        <div class="project-image-container aspect-9-16 w-full rounded-sm overflow-hidden relative">
+                            <div class="asset-protection-layer"></div>
+                            <div class="meta-safe-zone-916"></div>
+                            <img src="https://res.cloudinary.com/qddgnnyv/image/upload/v1797241503/Sensitive_06.jpg"
+                                 alt="VISUAL // 06 (9:16)"
+                                 loading="lazy" decoding="async"
+                                 class="project-asset h-full w-full !object-cover">
+                        </div>
+                        <div class="mono-text text-xs uppercase text-gray-600 pt-1 leading-relaxed">
+                            Visual concept 06 — Sensitive_06.jpg
+                        </div>
+                    </div>
+
+                    <div class="project-card reveal flex flex-col gap-3 w-full">
+                        <div class="flex items-center justify-between mono-text text-xs font-bold">
+                            <span>VISUAL // 07 (9:16)</span>
+                            <span class="text-gray-400">2026.11.12</span>
+                        </div>
+                        
+                        <div class="project-image-container aspect-9-16 w-full rounded-sm overflow-hidden relative">
+                            <div class="asset-protection-layer"></div>
+                            <div class="meta-safe-zone-916"></div>
+                            <img src="https://res.cloudinary.com/qddgnnyv/image/upload/v1797241503/Sensitive_07.jpg"
+                                 alt="VISUAL // 07 (9:16)"
+                                 loading="lazy" decoding="async"
+                                 class="project-asset h-full w-full !object-cover">
+                        </div>
+                        <div class="mono-text text-xs uppercase text-gray-600 pt-1 leading-relaxed">
+                            Visual concept 07 — Sensitive_07.jpg
+                        </div>
+                    </div>
+
+                    <div class="project-card reveal flex flex-col gap-3 w-full">
+                        <div class="flex items-center justify-between mono-text text-xs font-bold">
+                            <span>VISUAL // 08 (9:16)</span>
+                            <span class="text-gray-400">2026.11.12</span>
+                        </div>
+                        
+                        <div class="project-image-container aspect-9-16 w-full rounded-sm overflow-hidden relative">
+                            <div class="asset-protection-layer"></div>
+                            <div class="meta-safe-zone-916"></div>
+                            <img src="https://res.cloudinary.com/qddgnnyv/image/upload/v1797241503/Sensitive_08.jpg"
+                                 alt="VISUAL // 08 (9:16)"
+                                 loading="lazy" decoding="async"
+                                 class="project-asset h-full w-full !object-cover">
+                        </div>
+                        <div class="mono-text text-xs uppercase text-gray-600 pt-1 leading-relaxed">
+                            Visual concept 08 — Sensitive_08.jpg
+                        </div>
+                    </div>
+
+                    <div class="project-card reveal flex flex-col gap-3 w-full">
+                        <div class="flex items-center justify-between mono-text text-xs font-bold">
+                            <span>VISUAL // 09 (9:16)</span>
+                            <span class="text-gray-400">2026.11.12</span>
+                        </div>
+                        
+                        <div class="project-image-container aspect-9-16 w-full rounded-sm overflow-hidden relative">
+                            <div class="asset-protection-layer"></div>
+                            <div class="meta-safe-zone-916"></div>
+                            <img src="https://res.cloudinary.com/qddgnnyv/image/upload/v1797241503/Sensitive_09.jpg"
+                                 alt="VISUAL // 09 (9:16)"
+                                 loading="lazy" decoding="async"
+                                 class="project-asset h-full w-full !object-cover">
+                        </div>
+                        <div class="mono-text text-xs uppercase text-gray-600 pt-1 leading-relaxed">
+                            Visual concept 09 — Sensitive_09.jpg
+                        </div>
+                    </div>
+
+                    <div class="project-card reveal flex flex-col gap-3 w-full">
+                        <div class="flex items-center justify-between mono-text text-xs font-bold">
+                            <span>VISUAL // 10 (9:16)</span>
+                            <span class="text-gray-400">2026.11.12</span>
+                        </div>
+                        
+                        <div class="project-image-container aspect-9-16 w-full rounded-sm overflow-hidden relative">
+                            <div class="asset-protection-layer"></div>
+                            <div class="meta-safe-zone-916"></div>
+                            <img src="https://res.cloudinary.com/qddgnnyv/image/upload/v1797241503/Sensitive_10.jpg"
+                                 alt="VISUAL // 10 (9:16)"
+                                 loading="lazy" decoding="async"
+                                 class="project-asset h-full w-full !object-cover">
+                        </div>
+                        <div class="mono-text text-xs uppercase text-gray-600 pt-1 leading-relaxed">
+                            Visual concept 10 — Sensitive_10.jpg
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <footer class="w-full pt-12 md:pt-20 pb-8 md:pb-10 flex flex-col justify-end items-end text-xs text-black font-bold tracking-[0.15em] uppercase gap-2 text-right">
+        <div class="mono-text text-xs flex items-center justify-end gap-2">
+            <span class="text-gray-500 font-normal">OFFICIAL WEBSITE:</span>
+            <a href="https://xiaostudio.xyz" target="_blank" rel="noopener noreferrer" class="underline hover:text-gray-500 transition-colors tracking-widest font-extrabold text-black">XIAOSTUDIO.XYZ ↗</a>
+        </div>
+        <div class="mono-text text-gray-500">CONFIDENTIAL PROPOSAL // FOR CLIENT REVIEW ONLY</div>
+        <div>&copy; XIAOSTUDIO. ALL RIGHTS RESERVED.</div>
+    </footer>
+</div>
+<div id="security-toast"><span id="toast-message">PROTECTED // PROPOSAL CONTENT DOWNLOAD DISABLED</span></div>
+<script>
+    function toggleMetaSafeZone() {
+        document.body.classList.toggle('show-meta-safe-zone');
+        const isShown = document.body.classList.contains('show-meta-safe-zone');
+        document.querySelectorAll('.safe-zone-btn').forEach(btn => {
+            const icon = btn.querySelector('.safe-zone-icon');
+            btn.classList.toggle('bg-black', isShown);
+            btn.classList.toggle('text-white', isShown);
+            btn.classList.toggle('bg-gray-100', !isShown);
+            btn.classList.toggle('text-black', !isShown);
+            if (icon) icon.className = isShown ? 'safe-zone-icon inline-block w-2.5 h-2.5 bg-black border border-white' : 'safe-zone-icon inline-block w-2.5 h-2.5 bg-white border border-black';
+        });
+    }
+    function toggleHeaderSpecs() {
+        const w = document.getElementById('header-specs-wrapper');
+        const i = document.getElementById('header-specs-toggle-icon');
+        const closed = w.style.maxHeight === '0px';
+        w.style.maxHeight = closed ? '4000px' : '0px';
+        w.style.opacity = closed ? '1' : '0';
+        i.innerText = closed ? '[-]' : '[+]';
+        i.style.transform = closed ? 'rotate(0deg)' : 'rotate(-90deg)';
+    }
+    function toggleSectionByIndex(idx) {
+        const w = document.getElementById('sec-wrap-' + idx);
+        const i = document.getElementById('sec-icon-' + idx);
+        const closed = w.style.maxHeight === '0px';
+        w.style.maxHeight = closed ? '24000px' : '0px';
+        w.style.opacity = closed ? '1' : '0';
+        i.innerText = closed ? '[-]' : '[+]';
+        i.style.transform = closed ? 'rotate(0deg)' : 'rotate(-90deg)';
+    }
+    const CameraCursor = {
+        cursorEl: null, mouseX: 0, mouseY: 0, currentX: 0, currentY: 0, initialized: false,
+        init() {
+            this.cursorEl = document.getElementById('camera-cursor');
+            if (!this.cursorEl) return;
+            window.addEventListener('mousemove', (e) => {
+                this.mouseX = e.clientX; this.mouseY = e.clientY;
+                if (!this.initialized) { this.currentX = e.clientX; this.currentY = e.clientY; this.initialized = true; document.body.classList.add('custom-cursor-active'); this.cursorEl.classList.add('active'); }
+            }, { passive: true });
+            document.addEventListener('mouseover', (e) => { if (e.target.closest('.project-card')) this.cursorEl.classList.add('hovering-card'); if (e.target.closest('button, a')) this.cursorEl.classList.add('hovering-btn'); });
+            document.addEventListener('mouseout', (e) => { if (!e.relatedTarget || !e.relatedTarget.closest('.project-card')) this.cursorEl.classList.remove('hovering-card'); if (!e.relatedTarget || !e.relatedTarget.closest('button, a')) this.cursorEl.classList.remove('hovering-btn'); });
+            const loop = () => { if (this.initialized) { this.currentX += (this.mouseX - this.currentX) * 0.3; this.currentY += (this.mouseY - this.currentY) * 0.3; this.cursorEl.style.transform = 'translate3d(' + this.currentX + 'px, ' + this.currentY + 'px, 0) translate(-50%, -50%)'; } requestAnimationFrame(loop); };
+            loop();
+        }
+    };
+    document.addEventListener('contextmenu', e => { e.preventDefault(); const t = document.getElementById('security-toast'); if (t) { t.classList.add('active'); setTimeout(() => t.classList.remove('active'), 2200); } });
+    document.addEventListener('DOMContentLoaded', () => CameraCursor.init());
+</script>
+</body>
+</html>
