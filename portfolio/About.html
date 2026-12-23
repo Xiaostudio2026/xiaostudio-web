@@ -369,7 +369,7 @@
             <div>
                 <div class="text-[0.65rem] text-gray-500 mb-1 tracking-[0.2em]" data-i18n="nodeArch">NODE_01 / ARCH_X64</div>
                 <h1 class="text-3xl sm:text-4xl font-bold tracking-tighter text-white">
-                    XIAO_STUDIO <span id="cyber-matrix-display" class="cyber-matrix-text"></span><span class="animate-pulse text-white font-bold ml-0.5">_</span>
+                    <span class="about-title-text">XIAO_STUDIO </span><span id="cyber-matrix-display" class="cyber-matrix-text"></span><span class="animate-pulse text-white font-bold ml-0.5">_</span>
                 </h1>
             </div>
             
@@ -1650,6 +1650,7 @@
 /* 與首頁無縫換頁：滾到頂／底時通知父頁面（僅在被首頁 iframe 嵌入時啟用） */
 (function(){
   if(window.parent===window)return;
+  var hs=document.createElement('style');hs.textContent='.about-title-text{display:none!important}';document.head.appendChild(hs);
   var UP=true,DOWN=true,HIDE=false,cool=false;
   function hideFooter(){if(document.getElementById('__nofooter'))return;var s=document.createElement('style');s.id='__nofooter';s.textContent='footer{display:none!important}';document.head.appendChild(s)}
   if(HIDE){if(/[?&]footer=0/.test(location.search))hideFooter();
@@ -1659,11 +1660,42 @@
   function top(){return window.scrollY<=0}
   function bottom(){return window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2}
   addEventListener('wheel',function(e){if(locked())return;
-    if(UP&&e.deltaY<-20&&top())send('up');else if(DOWN&&e.deltaY>20&&bottom())send('down')},{passive:true});
+    if(UP&&e.deltaY<-20&&top())send('up');else if(DOWN&&e.deltaY>20&&bottom()&&!window.__holdDown)send('down')},{passive:true});
   var y0=0;
   addEventListener('touchstart',function(e){y0=e.touches[0].clientY},{passive:true});
   addEventListener('touchend',function(e){if(locked())return;var dy=y0-e.changedTouches[0].clientY;
-    if(UP&&dy<-70&&top())send('up');else if(DOWN&&dy>70&&bottom())send('down')},{passive:true});
+    if(UP&&dy<-70&&top())send('up');else if(DOWN&&dy>70&&bottom()&&!window.__holdDown)send('down')},{passive:true});
+})();
+</script>
+<script>
+/* About：被首頁嵌入時，每滾動一下載入一個區塊
+   順序：上方資訊區 → 工作經驗 → 服務項目 → 遊戲區 */
+(function(){
+  if(window.parent===window)return;
+  var q=function(s){return document.querySelector(s)};
+  var grid=q('main > .grid'),cols=grid?grid.children:[];
+  var steps=[q('header'),cols[0],cols[1],q('main > div:nth-child(2)')].filter(Boolean);
+  if(!steps.length)return;
+  var css=document.createElement('style');
+  css.textContent='.__hold{display:none!important}.__pre{opacity:0!important;translate:0 44px!important}'+
+    '.__show{animation:__stepin 1.1s cubic-bezier(.16,1,.3,1) both}'+
+    '@keyframes __stepin{from{opacity:0;translate:0 44px}to{opacity:1;translate:0 0}}';
+  document.head.appendChild(css);
+  steps.forEach(function(e,i){e.classList.add(i===0?'__pre':'__hold')});
+  var idx=-1,cool=false;window.__holdDown=true;
+  function reveal(e){e.classList.remove('__hold','__pre');e.classList.add('__show');
+    setTimeout(function(){e.classList.remove('__show')},1300);
+    window.dispatchEvent(new Event('resize'))}
+  function next(){if(idx<0||cool||idx>=steps.length-1)return;
+    cool=true;idx++;reveal(steps[idx]);window.__holdDown=idx<steps.length-1;
+    setTimeout(function(){cool=false},750)}
+  function enter(){if(idx>=0)return;idx=0;reveal(steps[0]);clearTimeout(fb)}
+  var fb=setTimeout(function(){steps.forEach(function(e){e.classList.remove('__hold','__pre')});idx=steps.length-1;window.__holdDown=false},8000);
+  addEventListener('message',function(e){if(e.data&&e.data.type==='PAGE_ENTER')enter()});
+  addEventListener('wheel',function(e){if(e.deltaY>20)next()},{passive:true});
+  var y0=0;
+  addEventListener('touchstart',function(e){y0=e.touches[0].clientY},{passive:true});
+  addEventListener('touchend',function(e){if(y0-e.changedTouches[0].clientY>70)next()},{passive:true});
 })();
 </script>
 </body>
